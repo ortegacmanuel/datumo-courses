@@ -32,4 +32,10 @@ defmodule Courses.Slices.JoinWaitlist.Scenarios do
     decide %JoinWaitlist{course_id: "c1", student_id: "ana"}
     expect {:error, :already_waiting}
   end
+
+  scenario "There's no such course to wait for" do
+    given []
+    decide %JoinWaitlist{course_id: "c1", student_id: "ana"}
+    expect {:error, :no_such_course}
+  end
 end
