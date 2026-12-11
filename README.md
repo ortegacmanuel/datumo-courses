@@ -1,5 +1,17 @@
 # Courses
 
+A small [Datumo](https://github.com/ortegacmanuel/datumo) app: students enroll
+in courses with limited seats, take at most three courses, and wait in line
+when a course is full; an automation gives a freed seat to the first student
+waiting. It's the app the guide [Building
+Courses](https://hexdocs.pm/datumo/building-courses.html) builds, step by step,
+and its history is those steps: each slice generated with its scenarios, then
+its leaves, one commit each.
+
+    mix setup
+    mix test           # every scenario of the model, and the architecture rules
+    mix phx.server     # the model over HTTP (/api) and MCP (/mcp)
+
 To start your Phoenix server:
 
 * Run `mix setup` to install and setup dependencies
