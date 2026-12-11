@@ -1,4 +1,78 @@
 {
   "datumo_events_lock": 1,
-  "events": {}
+  "events": {
+    "CourseOpened": {
+      "fields": [
+        "capacity",
+        "course_id",
+        "title"
+      ],
+      "frozen": "2026-12-11",
+      "tags": {
+        "course": [
+          "course_id"
+        ]
+      }
+    },
+    "StudentEnrolled": {
+      "fields": [
+        "course_id",
+        "student_id"
+      ],
+      "frozen": "2026-12-11",
+      "tags": {
+        "course": [
+          "course_id"
+        ],
+        "student": [
+          "student_id"
+        ]
+      }
+    },
+    "StudentLeftCourse": {
+      "fields": [
+        "course_id",
+        "student_id"
+      ],
+      "frozen": "2026-12-11",
+      "tags": {
+        "course": [
+          "course_id"
+        ],
+        "student": [
+          "student_id"
+        ]
+      }
+    },
+    "StudentPromoted": {
+      "fields": [
+        "course_id",
+        "student_id"
+      ],
+      "frozen": "2026-12-11",
+      "tags": {
+        "course": [
+          "course_id"
+        ],
+        "student": [
+          "student_id"
+        ]
+      }
+    },
+    "StudentWaitlisted": {
+      "fields": [
+        "course_id",
+        "student_id"
+      ],
+      "frozen": "2026-12-11",
+      "tags": {
+        "course": [
+          "course_id"
+        ],
+        "student": [
+          "student_id"
+        ]
+      }
+    }
+  }
 }
