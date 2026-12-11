@@ -9,5 +9,5 @@ defmodule Courses.Slices.OpenCourse.OpenCourse do
 
   # The fields the server fills, whoever calls (`Datumo.Entry`).
   def generated(_actor),
-    do: raise(Datumo.NotWritten, "OpenCourse: generated/1, course_id")
+    do: %{course_id: Ecto.UUID.generate()}
 end
