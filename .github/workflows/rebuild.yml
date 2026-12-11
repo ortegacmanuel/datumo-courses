@@ -1,0 +1,27 @@
+# This app rebuilt from nothing with the Datumo published on Hex, the guide's
+# way (rebuild.sh): once a day, and by hand. Datumo's own CI runs the same
+# rebuild before a release; this one checks what was published.
+name: Rebuild from Hex
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          # OTP 27.2 rejects hex.pm's certificate chain (key_usage_mismatch).
+          otp-version: "27.3"
+          elixir-version: "1.18.1"
+      - run: mix archive.install hex phx_new --force
+      - run: mix archive.install hex datumo_new --force
+      - name: The versions rebuilt with
+        run: mix hex.info datumo | grep -m1 -A1 "Releases"
+      # FACT locks its store through a Unix socket whose path is capped at
+      # ~104 characters: the app goes under a short path.
+      - run: ./rebuild.sh /tmp/rebuild
