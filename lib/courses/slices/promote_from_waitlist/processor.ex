@@ -1,11 +1,9 @@
 defmodule Courses.Slices.PromoteFromWaitlist.Processor do
   use Datumo.Processor
 
+  alias Courses.Slices.PromoteFromWaitlist.PromoteStudent
+
   @impl true
-  def work(_row),
-    do:
-      raise(
-        Datumo.NotWritten,
-        "Promote from waitlist: work/1, the command for one row of Seats to fill"
-      )
+  def work(%{course_id: course, student_id: student}),
+    do: {:ok, %PromoteStudent{course_id: course, student_id: student}}
 end
