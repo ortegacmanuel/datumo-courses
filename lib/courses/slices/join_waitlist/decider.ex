@@ -18,7 +18,7 @@ defmodule Courses.Slices.JoinWaitlist.Decider do
       |> tags(["course:#{course}"])
 
   @impl true
-  def initial_state, do: %{capacity: 0, seated: MapSet.new(), waiting: MapSet.new()}
+  def initial_state, do: %{capacity: nil, seated: MapSet.new(), waiting: MapSet.new()}
 
   @impl true
   def apply_event(state, %{"event_type" => "CourseOpened", "event_data" => d}),
@@ -39,6 +39,7 @@ defmodule Courses.Slices.JoinWaitlist.Decider do
   @impl true
   def execute(%JoinWaitlist{} = c, state) do
     cond do
+      state.capacity == nil -> {:error, :no_such_course}
       MapSet.member?(state.waiting, c.student_id) -> {:error, :already_waiting}
       MapSet.size(state.seated) < state.capacity -> {:error, :seats_free}
       true -> {:ok, [%StudentWaitlisted{course_id: c.course_id, student_id: c.student_id}]}
