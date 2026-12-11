@@ -53,5 +53,61 @@ defmodule Courses.Model do
       scenarios Slices.EnrollStudent.Scenarios
       access :student
     end
+
+    state_change "Leave course" do
+      command Slices.LeaveCourse.LeaveCourse, fields: [course_id: :string, student_id: :string]
+      decider Slices.LeaveCourse.Decider
+
+      event Slices.LeaveCourse.StudentLeftCourse,
+        fields: [course_id: :string, student_id: :string],
+        tags: [:course_id, :student_id]
+
+      scenarios Slices.LeaveCourse.Scenarios
+      access :student
+    end
+  end
+
+  chapter "Waitlist" do
+    state_change "Join waitlist" do
+      command Slices.JoinWaitlist.JoinWaitlist, fields: [course_id: :string, student_id: :string]
+      decider Slices.JoinWaitlist.Decider
+
+      event Slices.JoinWaitlist.StudentWaitlisted,
+        fields: [course_id: :string, student_id: :string],
+        tags: [:course_id, :student_id]
+
+      scenarios Slices.JoinWaitlist.Scenarios
+      access :student
+    end
+
+    state_view "Seats to fill" do
+      read_model Slices.SeatsToFill.ReadModel
+
+      reads [
+        Slices.OpenCourse.CourseOpened,
+        Slices.EnrollStudent.StudentEnrolled,
+        Slices.LeaveCourse.StudentLeftCourse,
+        Slices.JoinWaitlist.StudentWaitlisted,
+        Slices.PromoteFromWaitlist.StudentPromoted
+      ]
+
+      scenarios Slices.SeatsToFill.Scenarios
+    end
+
+    automation "Promote from waitlist" do
+      processor Slices.PromoteFromWaitlist.Processor, name: "Waitlist promoter"
+      todo "Seats to fill"
+
+      command Slices.PromoteFromWaitlist.PromoteStudent,
+        fields: [course_id: :string, student_id: :string]
+
+      decider Slices.PromoteFromWaitlist.Decider
+
+      event Slices.PromoteFromWaitlist.StudentPromoted,
+        fields: [course_id: :string, student_id: :string],
+        tags: [:course_id, :student_id]
+
+      scenarios Slices.PromoteFromWaitlist.Scenarios
+    end
   end
 end

@@ -1,0 +1,8 @@
+defmodule Courses.Slices.LeaveCourse.LeaveCourse do
+  use Datumo.Command
+
+  embedded_schema do
+    field :course_id, :string
+    field :student_id, :string
+  end
+end

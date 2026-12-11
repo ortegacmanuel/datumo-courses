@@ -2,7 +2,9 @@ defmodule Courses.Slices.EnrollStudent.Scenarios do
   use Datumo.Model.Scenarios, slice: "Enroll student"
 
   alias Courses.Slices.EnrollStudent.{EnrollStudent, StudentEnrolled}
+  alias Courses.Slices.LeaveCourse.StudentLeftCourse
   alias Courses.Slices.OpenCourse.CourseOpened
+  alias Courses.Slices.PromoteFromWaitlist.StudentPromoted
 
   scenario "A student takes a free seat" do
     given [%CourseOpened{course_id: "c1", title: "Elixir 101", capacity: 2}]
@@ -46,5 +48,26 @@ defmodule Courses.Slices.EnrollStudent.Scenarios do
 
     decide %EnrollStudent{course_id: "c1", student_id: "ana"}
     expect {:error, :too_many_courses}
+  end
+
+  scenario "A seat a student left is free again" do
+    given [
+      %CourseOpened{course_id: "c1", title: "Elixir 101", capacity: 1},
+      %StudentEnrolled{course_id: "c1", student_id: "bo"},
+      %StudentLeftCourse{course_id: "c1", student_id: "bo"}
+    ]
+
+    decide %EnrollStudent{course_id: "c1", student_id: "ana"}
+    expect {:ok, [%StudentEnrolled{course_id: "c1", student_id: "ana"}]}
+  end
+
+  scenario "A student promoted from the waitlist holds a seat" do
+    given [
+      %CourseOpened{course_id: "c1", title: "Elixir 101", capacity: 1},
+      %StudentPromoted{course_id: "c1", student_id: "bo"}
+    ]
+
+    decide %EnrollStudent{course_id: "c1", student_id: "ana"}
+    expect {:error, :course_full}
   end
 end
