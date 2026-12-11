@@ -21,4 +21,37 @@ defmodule Courses.Model do
     name: "Courses",
     store: {Courses.Application, :fact_db, []},
     identity: Courses.Identity
+
+  alias Courses.Slices
+
+  chapter "Enrollment" do
+    state_change "Open course" do
+      command Slices.OpenCourse.OpenCourse,
+        fields: [course_id: :string, title: :string, capacity: :integer],
+        generated: [:course_id]
+
+      decider Slices.OpenCourse.Decider
+
+      event Slices.OpenCourse.CourseOpened,
+        fields: [course_id: :string, title: :string, capacity: :integer],
+        tags: [:course_id]
+
+      scenarios Slices.OpenCourse.Scenarios
+      access :admin
+    end
+
+    state_change "Enroll student" do
+      command Slices.EnrollStudent.EnrollStudent,
+        fields: [course_id: :string, student_id: :string]
+
+      decider Slices.EnrollStudent.Decider
+
+      event Slices.EnrollStudent.StudentEnrolled,
+        fields: [course_id: :string, student_id: :string],
+        tags: [:course_id, :student_id]
+
+      scenarios Slices.EnrollStudent.Scenarios
+      access :student
+    end
+  end
 end
