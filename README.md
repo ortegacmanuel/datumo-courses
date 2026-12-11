@@ -12,6 +12,10 @@ its leaves, one commit each.
     mix test           # every scenario of the model, and the architecture rules
     mix phx.server     # the model over HTTP (/api) and MCP (/mcp)
 
+`./rebuild.sh` builds it again from nothing, the guide's way, and checks the
+generators still write this `model.ex` and this code is still theirs and
+green. Datumo's CI runs it on every push and release.
+
 To start your Phoenix server:
 
 * Run `mix setup` to install and setup dependencies
