@@ -41,7 +41,7 @@ defmodule Courses.MixProject do
   defp deps do
     [
       # The framework: the model, its slices, scenarios, transports.
-      {:datumo, "~> 0.7.51"},
+      {:datumo, "~> 0.7.52"},
       # The event store: files, no database.
       {:fact, "~> 0.4.2"},
       # Commands are Ecto embedded schemas, and forms over them: cast and
