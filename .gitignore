@@ -37,3 +37,6 @@ npm-debug.log
 
 # The FACT store.
 /data/
+
+# The deploy key mix datumo.deploy.setup leaves when gh isn't there.
+/deploy/.ci_key*

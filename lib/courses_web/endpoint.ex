@@ -15,6 +15,9 @@ defmodule CoursesWeb.Endpoint do
     websocket: [connect_info: [session: @session_options]],
     longpoll: [connect_info: [session: @session_options]]
 
+  # /up for the deploy's health check and uptime monitors (Datumo.Health).
+  plug Datumo.Health, model: Courses.Model
+
   # Serve at "/" the static files from "priv/static" directory.
   #
   # When code reloading is disabled (e.g., in production),
