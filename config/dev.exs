@@ -86,4 +86,10 @@ config :courses, :api_token, "dev-token"
 
 # Who the pages act as in development (CoursesWeb.Actor): any user may call
 # any slice (Courses.Identity).
-config :courses, CoursesWeb.Actor, dev_actor: %{user: "dev"}
+config :courses, CoursesWeb.Actor,
+  dev_actor: %{user: "ana", roles: [:student]},
+  dev_actors: %{
+    "alex" => %{user: "alex", roles: [:admin]},
+    "ana" => %{user: "ana", roles: [:student]},
+    "bo" => %{user: "bo", roles: [:student]}
+  }

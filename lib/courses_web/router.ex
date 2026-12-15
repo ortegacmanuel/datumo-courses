@@ -17,7 +17,7 @@ defmodule CoursesWeb.Router do
   scope "/", CoursesWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    # get "/", PageController, :home (the home is datumo_live's: Pages.Home)
   end
 
   # Other scopes may use custom stacks.
@@ -38,6 +38,17 @@ defmodule CoursesWeb.Router do
 
   # The model as MCP tools (`Datumo.MCP`), checked the same way.
   forward "/mcp", Datumo.MCP.Plug, model: Courses.Model
+
+  # In development, act as someone: /dev/as/alex (an admin), /dev/as/ana or
+  # /dev/as/bo (students), /dev/as/nobody (signed out). See CoursesWeb.Actor.
+  if Application.compile_env(:courses, :dev_routes) do
+    scope "/dev", CoursesWeb do
+      pipe_through :browser
+
+      get "/as/:who", DevActorController, :as
+    end
+  end
+
   # The model's pages (datumo_live): who is calling comes from CoursesWeb.Actor.
   scope "/", CoursesWeb do
     pipe_through :browser
@@ -48,6 +59,8 @@ defmodule CoursesWeb.Router do
       live "/leave-course", Pages.LeaveCourse
       live "/join-waitlist", Pages.JoinWaitlist
       live "/course-catalogue", Pages.CourseCatalogue
+      live "/", Pages.Home
+      live "/my-courses", Pages.MyCourses
       # datumo_live pages: mix datumo.live.gen.page adds them here.
     end
   end

@@ -24,6 +24,18 @@ defmodule Courses.Model do
 
   alias Courses.Slices
 
+  vocabulary do
+    label :status, "Status", values: [enrolled: "Enrolled", waitlisted: "On the waitlist"]
+    message :no_seats, "A course needs at least one seat."
+    message :no_such_course, "There's no such course."
+    message :course_full, "The course is full: join its waitlist."
+    message :already_enrolled, "You're already in this course."
+    message :too_many_courses, "You're in as many courses as you may take."
+    message :not_enrolled, "You aren't in this course."
+    message :seats_free, "The course has seats: enroll instead."
+    message :already_waiting, "You're already on its waitlist."
+  end
+
   chapter "Enrollment" do
     state_change "Open course" do
       command Slices.OpenCourse.OpenCourse,
@@ -42,7 +54,8 @@ defmodule Courses.Model do
 
     state_change "Enroll student" do
       command Slices.EnrollStudent.EnrollStudent,
-        fields: [course_id: :string, student_id: :string]
+        fields: [course_id: :string, student_id: :string],
+        generated: [:student_id]
 
       decider Slices.EnrollStudent.Decider
 
@@ -55,7 +68,10 @@ defmodule Courses.Model do
     end
 
     state_change "Leave course" do
-      command Slices.LeaveCourse.LeaveCourse, fields: [course_id: :string, student_id: :string]
+      command Slices.LeaveCourse.LeaveCourse,
+        fields: [course_id: :string, student_id: :string],
+        generated: [:student_id]
+
       decider Slices.LeaveCourse.Decider
 
       event Slices.LeaveCourse.StudentLeftCourse,
@@ -79,13 +95,34 @@ defmodule Courses.Model do
       ]
 
       scenarios Slices.CourseCatalogue.Scenarios
+      access :public
+    end
+
+    state_view "My courses" do
+      read_model Slices.MyCourses.ReadModel,
+        returns: :list,
+        fields: [course_id: :string, title: :string, status: :string],
+        args: [student_id: :string]
+
+      reads [
+        Slices.OpenCourse.CourseOpened,
+        Slices.EnrollStudent.StudentEnrolled,
+        Slices.LeaveCourse.StudentLeftCourse,
+        Slices.PromoteFromWaitlist.StudentPromoted,
+        Slices.JoinWaitlist.StudentWaitlisted
+      ]
+
+      scenarios Slices.MyCourses.Scenarios
       access :student
     end
   end
 
   chapter "Waitlist" do
     state_change "Join waitlist" do
-      command Slices.JoinWaitlist.JoinWaitlist, fields: [course_id: :string, student_id: :string]
+      command Slices.JoinWaitlist.JoinWaitlist,
+        fields: [course_id: :string, student_id: :string],
+        generated: [:student_id]
+
       decider Slices.JoinWaitlist.Decider
 
       event Slices.JoinWaitlist.StudentWaitlisted,

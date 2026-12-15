@@ -64,13 +64,19 @@ defmodule CoursesWeb.ModelComponents do
 
   def view(assigns) do
     ~H"""
-    <UI.notice :if={@datumo.refusal} id="refusal" tone={:alert}>{@datumo.refusal}</UI.notice>
+    <UI.notice
+      :if={@datumo.refusal}
+      id={Datumo.Live.slug(@datumo.title) <> "-refusal"}
+      tone={:alert}
+    >
+      {@datumo.refusal}
+    </UI.notice>
     <%= cond do %>
       <% @datumo.refusal -> %>
       <% @datumo.list? and @datumo.rows == [] -> %>
         <UI.empty title={@datumo.empty} />
       <% @datumo.list? -> %>
-        <UI.table id="rows" rows={@datumo.rows}>
+        <UI.table id={Datumo.Live.slug(@datumo.title) <> "-rows"} rows={@datumo.rows}>
           <:col :let={row} :for={c <- @datumo.columns} label={c.label}>
             {cell(@datumo, c, row)}
           </:col>

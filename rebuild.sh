@@ -33,17 +33,17 @@ gen datumo.gen.state_change "Open course" --chapter "Enrollment" \
   --event "CourseOpened course_id:string:tag title:string capacity:integer" \
   --access admin
 gen datumo.gen.state_change "Enroll student" --chapter "Enrollment" \
-  --command "EnrollStudent course_id:string student_id:string" \
+  --command "EnrollStudent course_id:string student_id:string:generated" \
   --event "StudentEnrolled course_id:string:tag student_id:string:tag" \
   --access student
 
 # The guide, step 6.
 gen datumo.gen.state_change "Leave course" --chapter "Enrollment" \
-  --command "LeaveCourse course_id:string student_id:string" \
+  --command "LeaveCourse course_id:string student_id:string:generated" \
   --event "StudentLeftCourse course_id:string:tag student_id:string:tag" \
   --access student
 gen datumo.gen.state_change "Join waitlist" --chapter "Waitlist" \
-  --command "JoinWaitlist course_id:string student_id:string" \
+  --command "JoinWaitlist course_id:string student_id:string:generated" \
   --event "StudentWaitlisted course_id:string:tag student_id:string:tag" \
   --access student
 gen datumo.gen.state_view "Seats to fill" --chapter "Waitlist" \
@@ -56,8 +56,25 @@ gen datumo.gen.reads "Seats to fill" StudentPromoted
 
 # The pages' view: every course, its seats taken (its shape in the model).
 gen datumo.gen.state_view "Course catalogue" --chapter "Enrollment" \
-  --reads CourseOpened,StudentEnrolled,StudentLeftCourse,StudentPromoted --access student \
+  --reads CourseOpened,StudentEnrolled,StudentLeftCourse,StudentPromoted --access public \
   --returns list --fields "course_id:string title:string capacity:integer seated:integer"
+
+# A student's own courses, scoped by who asks (the home's view).
+gen datumo.gen.state_view "My courses" --chapter "Enrollment" \
+  --reads CourseOpened,StudentEnrolled,StudentLeftCourse,StudentPromoted,StudentWaitlisted \
+  --access student --returns list --fields "course_id:string title:string status:string" \
+  --args "student_id:string"
+
+# The model's words: a status's, and every refusal's.
+gen datumo.gen.words label status "Status" --value enrolled=Enrolled --value "waitlisted=On the waitlist"
+gen datumo.gen.words message no_seats "A course needs at least one seat."
+gen datumo.gen.words message no_such_course "There's no such course."
+gen datumo.gen.words message course_full "The course is full: join its waitlist."
+gen datumo.gen.words message already_enrolled "You're already in this course."
+gen datumo.gen.words message too_many_courses "You're in as many courses as you may take."
+gen datumo.gen.words message not_enrolled "You aren't in this course."
+gen datumo.gen.words message seats_free "The course has seats: enroll instead."
+gen datumo.gen.words message already_waiting "You're already on its waitlist."
 
 # The model is the generators', so it's the same as this repository's.
 diff -u "$REPO/lib/courses/model.ex" lib/courses/model.ex
@@ -72,7 +89,7 @@ mix compile --warnings-as-errors
 mix format --check-formatted
 mix test
 mix datumo.check
-for slice in "Open course" "Enroll student" "Leave course" "Join waitlist" "Seats to fill" "Promote from waitlist" "Course catalogue"; do
+for slice in "Open course" "Enroll student" "Leave course" "Join waitlist" "Seats to fill" "Promote from waitlist" "Course catalogue" "My courses"; do
   mix datumo.done "$slice"
 done
 mix datumo.freeze --check

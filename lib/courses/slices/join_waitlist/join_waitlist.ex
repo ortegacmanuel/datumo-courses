@@ -1,8 +1,13 @@
 defmodule Courses.Slices.JoinWaitlist.JoinWaitlist do
-  use Datumo.Command
+  use Datumo.Command, generated: [:student_id]
 
   embedded_schema do
     field :course_id, :string
     field :student_id, :string
   end
+
+  # The fields the server fills, whoever calls (`Datumo.Entry`): a student
+  # acts for themselves.
+  def generated(%{user: student}), do: %{student_id: student}
+  def generated(_actor), do: %{}
 end

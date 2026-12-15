@@ -1,8 +1,8 @@
 defmodule CoursesWeb.PageControllerTest do
   use CoursesWeb.ConnCase
 
-  test "GET /", %{conn: conn} do
+  test "GET / is the home: for nobody signed in, the landing", %{conn: conn} do
     conn = get(conn, ~p"/")
-    assert html_response(conn, 200) =~ "Peace of mind from prototype to production"
+    assert html_response(conn, 200) =~ ~s(id="section-course-catalogue")
   end
 end

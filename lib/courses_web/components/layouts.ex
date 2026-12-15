@@ -157,4 +157,29 @@ defmodule CoursesWeb.Layouts do
     </div>
     """
   end
+
+  @doc """
+  In development: who the pages act as, and the others to switch to
+  (`CoursesWeb.DevActorController`).
+  """
+  attr :actor, :map, default: nil
+
+  def dev_bar(assigns) do
+    {names, current} = CoursesWeb.Actor.dev_actors(assigns.actor)
+    assigns = assign(assigns, names: names, current: current)
+
+    ~H"""
+    <div class="flex flex-wrap items-center gap-3 border-b border-line bg-warn-soft px-4 py-1.5 text-xs text-ink-soft">
+      <span>Development · acting as <strong class="text-ink">{@current}</strong></span>
+      <a
+        :for={name <- @names}
+        :if={name != @current}
+        href={"/dev/as/" <> name}
+        class="underline hover:text-ink"
+      >
+        {name}
+      </a>
+    </div>
+    """
+  end
 end

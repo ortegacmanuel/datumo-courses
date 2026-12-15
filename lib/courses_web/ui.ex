@@ -296,7 +296,10 @@ defmodule CoursesWeb.UI do
     ~H"""
     <nav aria-label="Main" class="space-y-6">
       <div :for={chapter <- @nav}>
-        <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-ink-faint">
+        <p
+          :if={chapter.chapter}
+          class="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-ink-faint"
+        >
           {chapter.chapter}
         </p>
         <ul class="space-y-1">
