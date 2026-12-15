@@ -25,8 +25,29 @@ config :courses, CoursesWeb.Endpoint,
 
 if config_env() == :prod do
   # Personal data (accounts' emails, password hashes), out of the events.
+  # The erasure ledger stays outside data/ (backups carry data/, and a
+  # restore must not roll erasures back); with LEDGER_BUCKET set, it's
+  # mirrored off the machine too (Datumo.Ledger.Mirror).
+  ledger =
+    {Datumo.Ledger.Files,
+     path: System.get_env("LEDGER_PATH") || "/opt/courses/ledger/erasures.jsonl"}
+
   config :courses, :personal,
-    vault: {Datumo.Vault.Files, path: System.get_env("VAULT_PATH") || "data/vault"},
+    vault: {Datumo.Vault.Files, path: System.get_env("VAULT_PATH") || "/opt/courses/data/vault"},
+    ledger:
+      (if System.get_env("LEDGER_BUCKET") do
+         {Datumo.Ledger.Mirror,
+          local: ledger,
+          remote: [
+            endpoint: System.fetch_env!("LEDGER_ENDPOINT"),
+            bucket: System.fetch_env!("LEDGER_BUCKET"),
+            region: System.get_env("LEDGER_REGION") || "us-east-1",
+            access_key_id: {:env, "LEDGER_ACCESS_KEY_ID"},
+            secret_access_key: {:env, "LEDGER_SECRET_ACCESS_KEY"}
+          ]}
+       else
+         ledger
+       end),
     secret: {:env, "COURSES_VAULT_SECRET"}
 
   config :courses, :fact_path, System.get_env("FACT_PATH") || "/opt/courses/data/fact_db"
