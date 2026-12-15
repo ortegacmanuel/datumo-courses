@@ -92,6 +92,20 @@ defmodule CoursesWeb.PagesTest do
       refute html =~ ~s(id="section-my-courses")
     end
 
+    test "both a student and an admin: the student's home first, the admin's a link away",
+         %{conn: conn} do
+      as(%{user: "dee", roles: [:student, :admin]})
+      {:ok, _view, html} = live(conn, "/")
+      assert html =~ ~s(id="section-my-courses")
+      refute html =~ ~s(href="/open-course?return_to)
+      assert html =~ ~s(href="/?as=admin")
+      assert html =~ "Administrator"
+
+      {:ok, _view, html} = live(conn, "/?as=admin")
+      assert html =~ ~s(href="/open-course?return_to=%2F%3Fas%3Dadmin")
+      refute html =~ ~s(id="section-my-courses")
+    end
+
     test "a student chooses, and comes back to the home changed", %{conn: conn} do
       id = open_course("Elixir 101", 2)
       {:ok, home, html} = live(conn, "/")

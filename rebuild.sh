@@ -76,6 +76,11 @@ gen datumo.gen.words message not_enrolled "You aren't in this course."
 gen datumo.gen.words message seats_free "The course has seats: enroll instead."
 gen datumo.gen.words message already_waiting "You're already on its waitlist."
 
+# Who uses it: each access, in words; a student's home, chosen.
+gen datumo.gen.actor student "Student" --home-view "My courses" --home-view "Course catalogue"
+gen datumo.gen.actor admin "Administrator"
+gen datumo.gen.actor public "Visitor"
+
 # The model is the generators', so it's the same as this repository's.
 diff -u "$REPO/lib/courses/model.ex" lib/courses/model.ex
 echo "rebuild: the generators wrote this repository's model.ex"

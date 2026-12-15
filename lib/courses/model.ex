@@ -36,6 +36,12 @@ defmodule Courses.Model do
     message :already_waiting, "You're already on its waitlist."
   end
 
+  actors do
+    actor :student, "Student", home: [views: ["My courses", "Course catalogue"]]
+    actor :admin, "Administrator"
+    actor :public, "Visitor"
+  end
+
   chapter "Enrollment" do
     state_change "Open course" do
       command Slices.OpenCourse.OpenCourse,

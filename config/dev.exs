@@ -91,5 +91,6 @@ config :courses, CoursesWeb.Actor,
   dev_actors: %{
     "alex" => %{user: "alex", roles: [:admin]},
     "ana" => %{user: "ana", roles: [:student]},
-    "bo" => %{user: "bo", roles: [:student]}
+    "bo" => %{user: "bo", roles: [:student]},
+    "dee" => %{user: "dee", roles: [:student, :admin]}
   }

@@ -40,7 +40,8 @@ defmodule CoursesWeb.Router do
   forward "/mcp", Datumo.MCP.Plug, model: Courses.Model
 
   # In development, act as someone: /dev/as/alex (an admin), /dev/as/ana or
-  # /dev/as/bo (students), /dev/as/nobody (signed out). See CoursesWeb.Actor.
+  # /dev/as/bo (students), /dev/as/dee (both), /dev/as/nobody (signed out).
+  # See CoursesWeb.Actor.
   if Application.compile_env(:courses, :dev_routes) do
     scope "/dev", CoursesWeb do
       pipe_through :browser
