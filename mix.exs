@@ -86,6 +86,8 @@ defmodule Courses.MixProject do
       test: ["datumo.reset", "datumo.setup", "test"],
       # The store exists before the server reads it.
       "phx.server": ["datumo.setup", "phx.server"],
+      # The app and the Datumo IDE attached to it (`mix datumo.dev`).
+      dev: ["datumo.dev"],
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
       "assets.build": ["compile", "tailwind courses", "esbuild courses"],
       "assets.deploy": [
