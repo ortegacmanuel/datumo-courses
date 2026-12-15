@@ -57,7 +57,8 @@ gen datumo.gen.reads "Seats to fill" StudentPromoted
 # The pages' view: every course, its seats taken (its shape in the model).
 gen datumo.gen.state_view "Course catalogue" --chapter "Enrollment" \
   --reads CourseOpened,StudentEnrolled,StudentLeftCourse,StudentPromoted --access public \
-  --returns list --fields "course_id:string title:string capacity:integer seated:integer"
+  --returns list --fields "course_id:string title:string capacity:integer seated:integer next_step:string" \
+  --next-step next_step
 
 # A student's own courses, scoped by who asks (the home's view).
 gen datumo.gen.state_view "My courses" --chapter "Enrollment" \

@@ -97,7 +97,14 @@ defmodule Courses.Model do
     state_view "Course catalogue" do
       read_model Slices.CourseCatalogue.ReadModel,
         returns: :list,
-        fields: [course_id: :string, title: :string, capacity: :integer, seated: :integer]
+        fields: [
+          course_id: :string,
+          title: :string,
+          capacity: :integer,
+          seated: :integer,
+          next_step: :string
+        ],
+        next_step: :next_step
 
       reads [
         Slices.OpenCourse.CourseOpened,

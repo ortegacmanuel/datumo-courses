@@ -19,8 +19,8 @@ defmodule Courses.Slices.CourseCatalogue.Scenarios do
     read nil
 
     expect [
-      %{course_id: "c1", title: "Elixir 101", capacity: 2, seated: 2},
-      %{course_id: "c2", title: "Phoenix", capacity: 10, seated: 0}
+      %{course_id: "c1", title: "Elixir 101", capacity: 2, seated: 2, next_step: "Join waitlist"},
+      %{course_id: "c2", title: "Phoenix", capacity: 10, seated: 0, next_step: "Enroll student"}
     ]
   end
 

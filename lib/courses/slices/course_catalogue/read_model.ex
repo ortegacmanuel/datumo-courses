@@ -33,7 +33,16 @@ defmodule Courses.Slices.CourseCatalogue.ReadModel do
 
   def apply_event(state, _event), do: state
 
-  # Every course, by title.
+  # Every course, by title, and what a student does next with it: enroll,
+  # or join the waitlist once every seat is taken.
   @impl true
-  def project(state, _args), do: state |> Map.values() |> Enum.sort_by(& &1.title)
+  def project(state, _args) do
+    state
+    |> Map.values()
+    |> Enum.sort_by(& &1.title)
+    |> Enum.map(fn course ->
+      step = if course.seated < course.capacity, do: "Enroll student", else: "Join waitlist"
+      Map.put(course, :next_step, step)
+    end)
+  end
 end
