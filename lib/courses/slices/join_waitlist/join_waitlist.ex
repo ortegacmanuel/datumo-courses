@@ -8,6 +8,6 @@ defmodule Courses.Slices.JoinWaitlist.JoinWaitlist do
 
   # The fields the server fills, whoever calls (`Datumo.Entry`): a student
   # acts for themselves.
-  def generated(%{user: student}), do: %{student_id: student}
+  def generated(%{account_id: student}), do: %{student_id: student}
   def generated(_actor), do: %{}
 end

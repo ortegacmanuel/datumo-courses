@@ -84,13 +84,24 @@ config :courses, fact_path: "data/fact_db"
 # A token for trying the API in development (`Courses.Identity`).
 config :courses, :api_token, "dev-token"
 
-# Who the pages act as in development (CoursesWeb.Actor): any user may call
-# any slice (Courses.Identity).
-config :courses, CoursesWeb.Actor,
-  dev_actor: %{user: "ana", roles: [:student]},
-  dev_actors: %{
-    "alex" => %{user: "alex", roles: [:admin]},
-    "ana" => %{user: "ana", roles: [:student]},
-    "bo" => %{user: "bo", roles: [:student]},
-    "dee" => %{user: "dee", roles: [:student, :admin]}
+# Personal data (the accounts' emails and password hashes) is kept out of the
+# events, in a vault beside the store (Datumo.Store.Personal). This secret
+# protects nothing real; production's comes from COURSES_VAULT_SECRET.
+config :courses, :personal,
+  vault: {Datumo.Vault.Files, path: System.get_env("VAULT_PATH", "data/vault")},
+  secret: "gy4Rg+Q31LOnhaOrQCbac+d7sGg1LSLy9KGzE9zWYzk="
+
+# Development accounts (mix datumo.live.install --auth): sign in as one at
+# /dev/as/<name>, or from the bar at the top. Real accounts of the model,
+# registered the first time; their passwords are for this machine only.
+config :courses, CoursesWeb.DevSessionController,
+  accounts: %{
+    "alex" => [email: "alex@example.test", password: "7Nc-7PfAnmkBPXDjfJNKNo1S", roles: [:admin]],
+    "ana" => [email: "ana@example.test", password: "pv8fjOwdddHwzt9xDg90yzVK", roles: [:student]],
+    "bo" => [email: "bo@example.test", password: "_s1FRrhnDlWEi3ESt3oV40co", roles: [:student]],
+    "dee" => [
+      email: "dee@example.test",
+      password: "OrNuGrpEgE9FYCY06UgBMAjH",
+      roles: [:student, :admin]
+    ]
   }

@@ -1,27 +1,23 @@
 defmodule Courses.Identity do
   @moduledoc """
-  Who is calling the model (`Datumo.Identity`). A starting point: replace it
-  with the app's own actors and access.
+  Who is calling the model (`Datumo.Identity`): the accounts of datumo_auth.
 
-  An actor is `%{user: name, roles: [role]}`: it may call the slices whose
-  `access` is one of its roles (`:admin`, `:student`), and anyone may call
-  the `:public` ones. A request over HTTP or MCP is the "api" user, with
-  every role, when it sends `Authorization: Bearer <token>` with the token
-  in `config :courses, :api_token` (`COURSES_API_TOKEN` in production);
-  otherwise it's no one, and reaches only the `:public` slices.
-  Automations act as `:system`, which only code in the app can name.
+  An actor is an account, `%{account_id:, roles:}` (`Datumo.Auth.Identity`):
+  it may call the slices whose `access` is one of its roles (`:admin`,
+  `:student`), `:signed_in` ones, and the `:public` ones, which anyone may.
+  A browser is signed in with a session; a request over HTTP or MCP sends an
+  account's API key (`Authorization: Bearer <key>`), or the shared token in
+  `config :courses, :api_token` (`COURSES_API_TOKEN` in production), which
+  is the "api" account with every role. Automations act as `:system`, which
+  only code in the app can name.
   """
   @behaviour Datumo.Identity
 
   @impl true
-  def allowed?(%{user: name, roles: roles}, access) when is_binary(name),
-    do: access in roles
-
-  def allowed?(_actor, _access), do: false
+  defdelegate allowed?(actor, access), to: Datumo.Auth.Identity
 
   @impl true
-  def audit(%{user: name}), do: %{"user" => name}
-  def audit(_actor), do: %{}
+  defdelegate audit(actor), to: Datumo.Auth.Identity
 
   @impl true
   def identify(conn) do
@@ -29,9 +25,9 @@ defmodule Courses.Identity do
 
     with "Bearer " <> sent <- conn |> Plug.Conn.get_req_header("authorization") |> List.first(""),
          true <- is_binary(token) and Plug.Crypto.secure_compare(sent, token) do
-      %{user: "api", roles: [:admin, :student]}
+      %{account_id: "api", roles: ["admin", "student"]}
     else
-      _ -> nil
+      _ -> Datumo.Auth.Identity.identify(conn)
     end
   end
 end

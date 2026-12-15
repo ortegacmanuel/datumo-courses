@@ -26,3 +26,8 @@ config :courses, fact_path: "data/test/fact_db"
 
 # The scenarios run in memory; the automations don't run in the background.
 config :courses, Datumo.App, start?: false
+
+# The vault in memory: every run of the suite starts clean, as the store does.
+config :courses, :personal,
+  vault: {Datumo.Vault.Memory, []},
+  secret: "ifJFHwLRtVOSF3qAPlK7kIoRCD/O27siiz6ghRWRsqs="

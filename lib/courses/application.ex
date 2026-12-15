@@ -20,6 +20,7 @@ defmodule Courses.Application do
       {Datumo.App,
        model: Courses.Model,
        store: &fact_db/0,
+       personal: Application.fetch_env!(:courses, :personal),
        config: Application.get_env(:courses, Datumo.App, [])},
       # Start to serve requests, typically the last entry
       CoursesWeb.Endpoint

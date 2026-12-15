@@ -39,10 +39,7 @@
     </script>
   </head>
   <body>
-    <CoursesWeb.Layouts.dev_bar
-      :if={Application.get_env(:courses, :dev_routes)}
-      actor={assigns[:actor]}
-    />
+    <CoursesWeb.AccountBar.bar actor={assigns[:actor]} dev_as={assigns[:dev_as]} />
     {@inner_content}
   </body>
 </html>

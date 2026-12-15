@@ -24,6 +24,12 @@ defmodule Courses.Model do
 
   alias Courses.Slices
 
+  pack Datumo.Auth,
+    version: 1,
+    hooks: Courses.Packs.Auth,
+    roles: [:admin, :student],
+    session: "auth_token"
+
   vocabulary do
     label :status, "Status", values: [enrolled: "Enrolled", waitlisted: "On the waitlist"]
     message :no_seats, "A course needs at least one seat."
@@ -168,5 +174,9 @@ defmodule Courses.Model do
 
       scenarios Slices.PromoteFromWaitlist.Scenarios
     end
+  end
+
+  personal_purposes do
+    purpose :account, erase: :on_request
   end
 end

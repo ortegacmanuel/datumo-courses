@@ -49,6 +49,6 @@ defmodule Courses.Slices.MyCourses.ReadModel do
 
   # Whoever asks, their own courses.
   @impl true
-  def scope(%{user: student}), do: %{student_id: student}
+  def scope(%{account_id: student}), do: %{student_id: student}
   def scope(_actor), do: %{student_id: nil}
 end

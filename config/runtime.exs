@@ -24,6 +24,11 @@ config :courses, CoursesWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
 if config_env() == :prod do
+  # Personal data (accounts' emails, password hashes), out of the events.
+  config :courses, :personal,
+    vault: {Datumo.Vault.Files, path: System.get_env("VAULT_PATH") || "data/vault"},
+    secret: {:env, "COURSES_VAULT_SECRET"}
+
   config :courses, :fact_path, System.get_env("FACT_PATH") || "/opt/courses/data/fact_db"
   config :courses, :api_token, System.get_env("COURSES_API_TOKEN")
   # The secret key base is used to sign/encrypt cookies and other secrets.

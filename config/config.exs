@@ -60,6 +60,10 @@ config :phoenix, :json_library, Jason
 # `model:` is the event model.
 config :courses, Datumo.Rules, model: Courses.Model
 
+# datumo_auth brings Swoosh (through datumo_mail); its model version 1 sends
+# no mail, so Swoosh needs no HTTP client.
+config :swoosh, :api_client, false
+
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{config_env()}.exs"

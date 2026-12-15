@@ -4,27 +4,34 @@ defmodule CoursesWeb.PagesTest do
 
   import Phoenix.LiveViewTest
 
-  @admin %{user: "alex", roles: [:admin]}
-  @ana %{user: "ana", roles: [:student]}
-
+  # A student, signed in as people are: an account of datumo_auth.
   setup do
-    previous = Application.get_env(:courses, CoursesWeb.Actor)
-    on_exit(fn -> Application.put_env(:courses, CoursesWeb.Actor, previous || []) end)
-    as(@ana)
+    {:ok, conn: signed_in([:student])}
   end
 
-  defp as(actor), do: Application.put_env(:courses, CoursesWeb.Actor, dev_actor: actor)
+  # A new account with these roles, signed in at /sign-in.
+  defp signed_in(roles) do
+    email = "#{System.unique_integer([:positive])}@example.test"
+    password = "a password long enough #{System.unique_integer([:positive])}"
+    auth = &Courses.Model.execute("datumo.auth/" <> &1, &2, :system)
+
+    {:ok, _} = auth.("Register account", %{email: email, password: password})
+    for role <- roles, do: {:ok, _} = auth.("Grant role", %{email: email, role: to_string(role)})
+
+    conn = post(build_conn(), "/sign-in", session: %{email: email, password: password})
+    assert redirected_to(conn) == "/"
+    recycle(conn)
+  end
 
   defp open_course(title, capacity) do
     {:ok, [%{course_id: id}]} =
-      Courses.Model.execute("Open course", %{"title" => title, "capacity" => capacity}, @admin)
+      Courses.Model.execute("Open course", %{"title" => title, "capacity" => capacity}, :system)
 
     id
   end
 
   test "a state change's form: the fields a person fills, done, then in the view", %{conn: conn} do
-    as(@admin)
-    {:ok, form, html} = live(conn, "/open-course")
+    {:ok, form, html} = live(signed_in([:admin]), "/open-course")
     assert html =~ "Title"
     assert html =~ "Capacity"
     refute html =~ ~s(name="command[course_id]")
@@ -39,7 +46,6 @@ defmodule CoursesWeb.PagesTest do
 
     assert html =~ "Done"
 
-    as(@ana)
     {:ok, _view, html} = live(conn, "/course-catalogue")
     assert html =~ "Elixir 101"
     assert html =~ "/enroll-student?course_id="
@@ -72,11 +78,33 @@ defmodule CoursesWeb.PagesTest do
     refute html =~ ~s(href="/open-course")
   end
 
+  describe "signing in" do
+    test "a wrong password: the same answer as no account, and nobody signed in" do
+      conn =
+        post(build_conn(), "/sign-in",
+          session: %{email: "who@example.test", password: "nope nope nope nope"}
+        )
+
+      assert html_response(conn, 401) =~ "don&#39;t match an account"
+      assert get_session(conn, "auth_token") == nil
+    end
+
+    test "signed in, the bar offers to sign out; signed out, nobody again", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/")
+      assert html =~ ~s(href="/sign-out")
+      assert html =~ ~s(id="section-my-courses")
+
+      conn = conn |> delete("/sign-out") |> recycle()
+      {:ok, _view, html} = live(conn, "/")
+      assert html =~ ~s(href="/sign-in")
+      refute html =~ ~s(id="section-my-courses")
+    end
+  end
+
   describe "the home" do
     test "nobody signed in: the landing, the public catalogue and no choices", %{conn: conn} do
       open_course("Elixir 101", 2)
-      as(nil)
-      {:ok, _view, html} = live(conn, "/")
+      {:ok, _view, html} = live(build_conn(), "/")
       assert html =~ ~s(id="section-course-catalogue")
       assert html =~ "Elixir 101"
       refute html =~ "/enroll-student"
@@ -84,17 +112,15 @@ defmodule CoursesWeb.PagesTest do
       refute html =~ "My courses"
     end
 
-    test "an admin starts from opening a course", %{conn: conn} do
-      as(@admin)
-      {:ok, _view, html} = live(conn, "/")
+    test "an admin starts from opening a course" do
+      {:ok, _view, html} = live(signed_in([:admin]), "/")
       assert html =~ ~s(href="/open-course?return_to=%2F")
       assert html =~ ~s(id="section-course-catalogue")
       refute html =~ ~s(id="section-my-courses")
     end
 
-    test "both a student and an admin: the student's home first, the admin's a link away",
-         %{conn: conn} do
-      as(%{user: "dee", roles: [:student, :admin]})
+    test "both a student and an admin: the student's home first, the admin's a link away" do
+      conn = signed_in([:student, :admin])
       {:ok, _view, html} = live(conn, "/")
       assert html =~ ~s(id="section-my-courses")
       refute html =~ ~s(href="/open-course?return_to)

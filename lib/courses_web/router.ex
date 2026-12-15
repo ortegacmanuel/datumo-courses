@@ -4,6 +4,7 @@ defmodule CoursesWeb.Router do
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
+    plug Datumo.Auth.Plug
     plug :fetch_live_flash
     plug :put_root_layout, html: {CoursesWeb.Layouts, :root}
     plug :protect_from_forgery
@@ -39,17 +40,6 @@ defmodule CoursesWeb.Router do
   # The model as MCP tools (`Datumo.MCP`), checked the same way.
   forward "/mcp", Datumo.MCP.Plug, model: Courses.Model
 
-  # In development, act as someone: /dev/as/alex (an admin), /dev/as/ana or
-  # /dev/as/bo (students), /dev/as/dee (both), /dev/as/nobody (signed out).
-  # See CoursesWeb.Actor.
-  if Application.compile_env(:courses, :dev_routes) do
-    scope "/dev", CoursesWeb do
-      pipe_through :browser
-
-      get "/as/:who", DevActorController, :as
-    end
-  end
-
   # The model's pages (datumo_live): who is calling comes from CoursesWeb.Actor.
   scope "/", CoursesWeb do
     pipe_through :browser
@@ -63,6 +53,24 @@ defmodule CoursesWeb.Router do
       live "/", Pages.Home
       live "/my-courses", Pages.MyCourses
       # datumo_live pages: mix datumo.live.gen.page adds them here.
+    end
+  end
+
+  # Signing in and out (datumo_auth): CoursesWeb.SessionController.
+  scope "/", CoursesWeb do
+    pipe_through :browser
+
+    get "/sign-in", SessionController, :new
+    post "/sign-in", SessionController, :create
+    delete "/sign-out", SessionController, :delete
+  end
+
+  # In development, sign in as an account of config/dev.exs: /dev/as/<name>.
+  if Application.compile_env(:courses, :dev_routes) do
+    scope "/dev", CoursesWeb do
+      pipe_through :browser
+
+      get "/as/:who", DevSessionController, :as
     end
   end
 end
