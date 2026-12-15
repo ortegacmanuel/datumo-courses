@@ -119,17 +119,21 @@ defmodule CoursesWeb.PagesTest do
       refute html =~ ~s(id="section-my-courses")
     end
 
-    test "both a student and an admin: the student's home first, the admin's a link away" do
-      conn = signed_in([:student, :admin])
+    test "an admin is a student too: the admin's home first, the student's a link away" do
+      conn = signed_in([:admin])
       {:ok, _view, html} = live(conn, "/")
+      assert html =~ ~s(href="/open-course?return_to=%2F")
+      assert html =~ ~s(href="/?as=student")
+
+      {:ok, _view, html} = live(conn, "/?as=student")
       assert html =~ ~s(id="section-my-courses")
       refute html =~ ~s(href="/open-course?return_to)
-      assert html =~ ~s(href="/?as=admin")
-      assert html =~ "Administrator"
+    end
 
-      {:ok, _view, html} = live(conn, "/?as=admin")
-      assert html =~ ~s(href="/open-course?return_to=%2F%3Fas%3Dadmin")
-      refute html =~ ~s(id="section-my-courses")
+    test "an account with no role is a student: whoever signs up takes courses" do
+      {:ok, _view, html} = live(signed_in([]), "/")
+      assert html =~ ~s(id="section-my-courses")
+      refute html =~ "/open-course"
     end
 
     test "a student chooses, and comes back to the home changed", %{conn: conn} do

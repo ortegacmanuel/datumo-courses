@@ -78,8 +78,8 @@ gen datumo.gen.words message seats_free "The course has seats: enroll instead."
 gen datumo.gen.words message already_waiting "You're already on its waitlist."
 
 # Who uses it: each access, in words; a student's home, chosen.
-gen datumo.gen.actor student "Student" --home-view "My courses" --home-view "Course catalogue"
 gen datumo.gen.actor admin "Administrator"
+gen datumo.gen.actor student "Student" --home-view "My courses" --home-view "Course catalogue"
 gen datumo.gen.actor public "Visitor"
 
 # Who signs in: datumo_auth, an account per person and its roles. Its
@@ -92,7 +92,8 @@ else
 fi
 sed -i "s|^\(\s*\){:datumo, \(.*\)$|&\n\1$auth_deps|" mix.exs
 mix deps.get >/dev/null
-gen datumo.pack.install Datumo.Auth --version 1 --set roles=admin,student --set session=auth_token
+gen datumo.pack.install Datumo.Auth --version 1 --set roles=admin,student --set session=auth_token \
+  --access "Register account=public"
 
 # The model is the generators', so it's the same as this repository's.
 diff -u "$REPO/lib/courses/model.ex" lib/courses/model.ex

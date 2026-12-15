@@ -73,4 +73,12 @@ defmodule CoursesWeb.Router do
       get "/as/:who", DevSessionController, :as
     end
   end
+
+  # A person's account (datumo_auth): CoursesWeb.AccountController.
+  scope "/", CoursesWeb do
+    pipe_through :browser
+
+    get "/sign-up", AccountController, :sign_up
+    post "/sign-up", AccountController, :register
+  end
 end

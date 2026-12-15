@@ -28,7 +28,8 @@ defmodule Courses.Model do
     version: 1,
     hooks: Courses.Packs.Auth,
     roles: [:admin, :student],
-    session: "auth_token"
+    session: "auth_token",
+    access: ["Register account": :public]
 
   vocabulary do
     label :status, "Status", values: [enrolled: "Enrolled", waitlisted: "On the waitlist"]
@@ -43,8 +44,8 @@ defmodule Courses.Model do
   end
 
   actors do
-    actor :student, "Student", home: [views: ["My courses", "Course catalogue"]]
     actor :admin, "Administrator"
+    actor :student, "Student", home: [views: ["My courses", "Course catalogue"]]
     actor :public, "Visitor"
   end
 
