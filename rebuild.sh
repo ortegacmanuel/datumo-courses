@@ -85,9 +85,9 @@ gen datumo.gen.actor public "Visitor"
 # package from the Datumo being tested when there's one (--datumo-path).
 datumo_path=$(sed -n 's/.*--datumo-path[ =]\([^ ]*\).*/\1/p' <<<"${DATUMO_NEW_ARGS:-}")
 if [ -n "$datumo_path" ]; then
-  auth_deps="{:datumo_auth, path: \"$datumo_path/packs/auth\"},\\n\\1{:datumo_mail, path: \"$datumo_path/capabilities/mail\", override: true},"
+  auth_deps="{:datumo_auth, path: \"$datumo_path/packs/auth\"},"
 else
-  auth_deps='{:datumo_auth, "~> 0.1.3"},'
+  auth_deps='{:datumo_auth, "~> 0.1.4"},'
 fi
 sed -i "s|^\(\s*\){:datumo, \(.*\)$|&\n\1$auth_deps|" mix.exs
 mix deps.get >/dev/null
@@ -102,11 +102,6 @@ git init -q && git add -A && git -c user.name=rebuild -c user.email=rebuild@exam
 cp -r "$REPO/lib/courses/slices/." lib/courses/slices/
 cp "$REPO/lib/courses/packs/auth.ex" lib/courses/packs/auth.ex
 cp "$REPO/lib/courses/identity.ex" lib/courses/identity.ex
-# The app's own: personal data kept in a vault (in memory for the tests), and
-# Swoosh without an HTTP client (version 1 of the pack sends no mail).
-{ echo; grep -A3 'config :courses, :personal' "$REPO/config/test.exs"; } >>config/test.exs
-sed -i 's|^# Import environment specific config.|config :swoosh, :api_client, false\n\n&|' config/config.exs
-sed -i 's|^\(\s*\)store: &fact_db/0,$|&\n\1personal: Application.fetch_env!(:courses, :personal),|' lib/courses/application.ex
 cp "$REPO/priv/datumo/events.lock.json" priv/datumo/events.lock.json
 
 mix compile --warnings-as-errors

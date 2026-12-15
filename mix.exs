@@ -46,7 +46,6 @@ defmodule Courses.MixProject do
       {:datumo_live, path: "../datumo/live"},
       # Accounts, sign-in and sessions, as a pack of the model.
       {:datumo_auth, path: "../datumo/packs/auth"},
-      {:datumo_mail, path: "../datumo/capabilities/mail", override: true},
       # The event store: files, no database.
       {:fact, "~> 0.4.2"},
       # Commands are Ecto embedded schemas, and forms over them: cast and
