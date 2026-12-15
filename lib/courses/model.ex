@@ -65,6 +65,22 @@ defmodule Courses.Model do
       scenarios Slices.LeaveCourse.Scenarios
       access :student
     end
+
+    state_view "Course catalogue" do
+      read_model Slices.CourseCatalogue.ReadModel,
+        returns: :list,
+        fields: [course_id: :string, title: :string, capacity: :integer, seated: :integer]
+
+      reads [
+        Slices.OpenCourse.CourseOpened,
+        Slices.EnrollStudent.StudentEnrolled,
+        Slices.LeaveCourse.StudentLeftCourse,
+        Slices.PromoteFromWaitlist.StudentPromoted
+      ]
+
+      scenarios Slices.CourseCatalogue.Scenarios
+      access :student
+    end
   end
 
   chapter "Waitlist" do

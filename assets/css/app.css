@@ -106,3 +106,36 @@
 [data-phx-session], [data-phx-teleported-src] { display: contents }
 
 /* This file is for your main application CSS */
+
+/* ── The app's design tokens (mix datumo.live.install) ─────────────────
+   Yours to change: the pages and components (UI, ModelComponents) use
+   only these names, so a new palette, a new font or a new radius here
+   restyles every page. Names stay clear of daisyUI's (primary, base-*,
+   …), so both can live in one app while you move off it. */
+@theme {
+  --color-canvas: #fbfaf8; /* the page */
+  --color-panel: #ffffff; /* a card, a table, a form */
+  --color-panel-deep: #f2efea; /* the navigation, a table's head */
+  --color-line: #e2ddd5; /* borders */
+
+  --color-ink: #2f2d2a; /* text */
+  --color-ink-soft: #625d57; /* secondary text, labels */
+  --color-ink-faint: #8d8781; /* what's empty, hints */
+
+  --color-brand: #2d6a4f; /* the main action, the current page */
+  --color-brand-deep: #1f4d39; /* its hover */
+  --color-brand-soft: #e6f2ec; /* done, the current page's background */
+
+  --color-warn: #9a6114; /* asks for your attention */
+  --color-warn-soft: #fdf3e3;
+  --color-alert: #c0503a; /* refused, invalid */
+  --color-alert-deep: #8f3322; /* an error's text: readable on white and on alert-soft */
+  --color-alert-soft: #f9e6e0;
+  --color-note: #2b5672; /* information */
+  --color-note-soft: #e7eef3;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius-box: 0.75rem;
+  --radius-field: 0.5rem;
+}

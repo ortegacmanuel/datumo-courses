@@ -38,4 +38,17 @@ defmodule CoursesWeb.Router do
 
   # The model as MCP tools (`Datumo.MCP`), checked the same way.
   forward "/mcp", Datumo.MCP.Plug, model: Courses.Model
+  # The model's pages (datumo_live): who is calling comes from CoursesWeb.Actor.
+  scope "/", CoursesWeb do
+    pipe_through :browser
+
+    live_session :datumo_live, on_mount: CoursesWeb.Actor do
+      live "/open-course", Pages.OpenCourse
+      live "/enroll-student", Pages.EnrollStudent
+      live "/leave-course", Pages.LeaveCourse
+      live "/join-waitlist", Pages.JoinWaitlist
+      live "/course-catalogue", Pages.CourseCatalogue
+      # datumo_live pages: mix datumo.live.gen.page adds them here.
+    end
+  end
 end

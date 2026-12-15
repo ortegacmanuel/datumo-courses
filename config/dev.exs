@@ -83,3 +83,7 @@ config :courses, fact_path: "data/fact_db"
 
 # A token for trying the API in development (`Courses.Identity`).
 config :courses, :api_token, "dev-token"
+
+# Who the pages act as in development (CoursesWeb.Actor): any user may call
+# any slice (Courses.Identity).
+config :courses, CoursesWeb.Actor, dev_actor: %{user: "dev"}

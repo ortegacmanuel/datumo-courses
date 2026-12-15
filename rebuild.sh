@@ -54,6 +54,11 @@ gen datumo.gen.automation "Promote from waitlist" --chapter "Waitlist" \
   --event "StudentPromoted course_id:string:tag student_id:string:tag"
 gen datumo.gen.reads "Seats to fill" StudentPromoted
 
+# The pages' view: every course, its seats taken (its shape in the model).
+gen datumo.gen.state_view "Course catalogue" --chapter "Enrollment" \
+  --reads CourseOpened,StudentEnrolled,StudentLeftCourse,StudentPromoted --access student \
+  --returns list --fields "course_id:string title:string capacity:integer seated:integer"
+
 # The model is the generators', so it's the same as this repository's.
 diff -u "$REPO/lib/courses/model.ex" lib/courses/model.ex
 echo "rebuild: the generators wrote this repository's model.ex"
@@ -67,7 +72,7 @@ mix compile --warnings-as-errors
 mix format --check-formatted
 mix test
 mix datumo.check
-for slice in "Open course" "Enroll student" "Leave course" "Join waitlist" "Seats to fill" "Promote from waitlist"; do
+for slice in "Open course" "Enroll student" "Leave course" "Join waitlist" "Seats to fill" "Promote from waitlist" "Course catalogue"; do
   mix datumo.done "$slice"
 done
 mix datumo.freeze --check
