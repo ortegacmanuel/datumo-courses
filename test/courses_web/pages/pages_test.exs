@@ -30,8 +30,9 @@ defmodule CoursesWeb.PagesTest do
     id
   end
 
-  test "a state change's form: the fields a person fills, done, then in the view", %{conn: conn} do
-    {:ok, form, html} = live(signed_in([:admin]), "/open-course")
+  test "a state change's form: the fields a person fills, done, then on a page showing it" do
+    admin = signed_in([:admin])
+    {:ok, form, html} = live(admin, "/open-course")
     assert html =~ "Title"
     assert html =~ "Capacity"
     refute html =~ ~s(name="command[course_id]")
@@ -39,14 +40,14 @@ defmodule CoursesWeb.PagesTest do
     assert form |> element("#command") |> render_change(%{command: %{title: ""}}) =~
              "can&#39;t be blank"
 
-    html =
+    # No return_to: the first page that shows the new course (the loop).
+    {:ok, _view, html} =
       form
       |> element("#command")
       |> render_submit(%{command: %{title: "Elixir 101", capacity: "2"}})
+      |> follow_redirect(admin, "/course-catalogue")
 
     assert html =~ "Done"
-
-    {:ok, _view, html} = live(conn, "/course-catalogue")
     assert html =~ "Elixir 101"
     assert html =~ "/enroll-student?course_id="
   end
