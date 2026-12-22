@@ -26,6 +26,14 @@ defmodule CoursesWeb.Pages.Home do
         <CoursesWeb.UI.button :for={a <- @datumo.actions} navigate={Datumo.Live.link(a, %{})}>
           {a.label}
         </CoursesWeb.UI.button>
+        <span
+          :for={a <- @datumo.refused}
+          title={a.says}
+          aria-disabled="true"
+          class="inline-flex cursor-not-allowed items-center rounded-field border border-line px-4 py-2 text-sm font-semibold text-ink-faint"
+        >
+          {a.label}
+        </span>
       </:actions>
       <div class="space-y-8">
         <CoursesWeb.UI.empty

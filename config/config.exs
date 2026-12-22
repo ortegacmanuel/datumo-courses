@@ -60,6 +60,11 @@ config :phoenix, :json_library, Jason
 # `model:` is the event model.
 config :courses, Datumo.Rules, model: Courses.Model
 
+# "Available now" (Datumo.Available, experimental): each action on a home,
+# and each row's links, is tried first; what the decider would refuse is
+# shown greyed out with why (`show_refused`), what has nothing to do goes.
+config :courses, Datumo.Available, enabled: true, show_refused: true
+
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{config_env()}.exs"
