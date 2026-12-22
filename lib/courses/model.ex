@@ -51,6 +51,8 @@ defmodule Courses.Model do
 
   chapter "Enrollment" do
     state_change "Open course" do
+      screen "Open a course"
+
       command Slices.OpenCourse.OpenCourse,
         fields: [course_id: :string, title: :string, capacity: :integer],
         generated: [:course_id]
@@ -66,6 +68,8 @@ defmodule Courses.Model do
     end
 
     state_change "Enroll student" do
+      screen "Enroll in a course"
+
       command Slices.EnrollStudent.EnrollStudent,
         fields: [course_id: :string, student_id: :string],
         generated: [:student_id]
@@ -81,6 +85,8 @@ defmodule Courses.Model do
     end
 
     state_change "Leave course" do
+      screen "My courses"
+
       command Slices.LeaveCourse.LeaveCourse,
         fields: [course_id: :string, student_id: :string],
         generated: [:student_id]
@@ -116,6 +122,7 @@ defmodule Courses.Model do
 
       scenarios Slices.CourseCatalogue.Scenarios
       access :public
+      screen "Course catalogue"
     end
 
     state_view "My courses" do
@@ -134,11 +141,14 @@ defmodule Courses.Model do
 
       scenarios Slices.MyCourses.Scenarios
       access :student
+      screen "My courses"
     end
   end
 
   chapter "Waitlist" do
     state_change "Join waitlist" do
+      screen "Join the waitlist"
+
       command Slices.JoinWaitlist.JoinWaitlist,
         fields: [course_id: :string, student_id: :string],
         generated: [:student_id]
