@@ -43,7 +43,7 @@ defmodule Courses.MixProject do
       # The framework: the model, its slices, scenarios, transports.
       {:datumo, "~> 0.7.86"},
       # Its pages: forms, tables and navigation from the model.
-      {:datumo_live, "~> 0.1.25"},
+      {:datumo_live, "~> 0.1.26"},
       # Accounts, sign-in and sessions, as a pack of the model.
       {:datumo_auth, "~> 0.1.5"},
       # The event store: files, no database.
