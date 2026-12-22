@@ -16,7 +16,7 @@ defmodule CoursesWeb.SignUpTest do
     assert redirected_to(conn) == "/"
     {:ok, _view, html} = live(recycle(conn), "/")
     assert html =~ ~s(id="section-my-courses")
-    refute html =~ "/open-course"
+    refute html =~ "/open-a-course"
   end
 
   test "a password that's too common is refused, in the model's words" do

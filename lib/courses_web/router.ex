@@ -45,13 +45,12 @@ defmodule CoursesWeb.Router do
     pipe_through :browser
 
     live_session :datumo_live, on_mount: CoursesWeb.Actor do
-      live "/open-course", Pages.OpenCourse
-      live "/enroll-student", Pages.EnrollStudent
-      live "/leave-course", Pages.LeaveCourse
-      live "/join-waitlist", Pages.JoinWaitlist
-      live "/course-catalogue", Pages.CourseCatalogue
       live "/", Pages.Home
+      live "/open-a-course", Pages.OpenACourse
+      live "/enroll-in-a-course", Pages.EnrollInACourse
       live "/my-courses", Pages.MyCourses
+      live "/course-catalogue", Pages.CourseCatalogue
+      live "/join-the-waitlist", Pages.JoinTheWaitlist
       # datumo_live pages: mix datumo.live.gen.page adds them here.
     end
   end

@@ -1,12 +1,12 @@
-defmodule CoursesWeb.Pages.EnrollStudent do
+defmodule CoursesWeb.Pages.JoinTheWaitlist do
   @moduledoc """
-  The page of «Enroll student» (Courses.Model). Yours: its layout and anything
+  The screen «Join the waitlist» (Courses.Model). Yours: its layout and anything
   special it shows. Its fields, columns, words and actions come from the
   model, so a change there needs no edit here. See `Datumo.Live.Page` for
-  what it may override (`after_success/2`, `actions/2`).
+  what it may override.
   """
   use CoursesWeb, :live_view
-  use Datumo.Live.Page, model: Courses.Model, slice: "Enroll student"
+  use Datumo.Live.Page, model: Courses.Model, screen: "Join the waitlist"
 
   import CoursesWeb.ModelComponents
 
@@ -14,7 +14,7 @@ defmodule CoursesWeb.Pages.EnrollStudent do
   def render(assigns) do
     ~H"""
     <.shell flash={@flash} datumo={@datumo}>
-      <.command_form datumo={@datumo} form={@form} />
+      <.screen datumo={@datumo} />
     </.shell>
     """
   end

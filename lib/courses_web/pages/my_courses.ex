@@ -1,12 +1,12 @@
 defmodule CoursesWeb.Pages.MyCourses do
   @moduledoc """
-  The page of «My courses» (Courses.Model). Yours: its layout and anything
+  The screen «My courses» (Courses.Model). Yours: its layout and anything
   special it shows. Its fields, columns, words and actions come from the
   model, so a change there needs no edit here. See `Datumo.Live.Page` for
-  what it may override (`after_success/2`, `actions/2`).
+  what it may override.
   """
   use CoursesWeb, :live_view
-  use Datumo.Live.Page, model: Courses.Model, slice: "My courses"
+  use Datumo.Live.Page, model: Courses.Model, screen: "My courses"
 
   import CoursesWeb.ModelComponents
 
@@ -14,7 +14,7 @@ defmodule CoursesWeb.Pages.MyCourses do
   def render(assigns) do
     ~H"""
     <.shell flash={@flash} datumo={@datumo}>
-      <.view datumo={@datumo} />
+      <.screen datumo={@datumo} />
     </.shell>
     """
   end

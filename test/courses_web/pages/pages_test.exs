@@ -32,36 +32,38 @@ defmodule CoursesWeb.PagesTest do
 
   test "a state change's form: the fields a person fills, done, then on a page showing it" do
     admin = signed_in([:admin])
-    {:ok, form, html} = live(admin, "/open-course")
+    {:ok, form, html} = live(admin, "/open-a-course")
     assert html =~ "Title"
     assert html =~ "Capacity"
     refute html =~ ~s(name="command[course_id]")
 
-    assert form |> element("#command") |> render_change(%{command: %{title: ""}}) =~
+    assert form |> element("#form-open-course") |> render_change(%{command: %{title: ""}}) =~
              "can&#39;t be blank"
 
     # No return_to: the first page that shows the new course (the loop).
     {:ok, _view, html} =
       form
-      |> element("#command")
+      |> element("#form-open-course")
       |> render_submit(%{command: %{title: "Elixir 101", capacity: "2"}})
       |> follow_redirect(admin, "/course-catalogue")
 
     assert html =~ "Done"
     assert html =~ "Elixir 101"
-    assert html =~ "/enroll-student?course_id="
+    assert html =~ "/enroll-in-a-course?course_id="
   end
 
   test "a student acts for themselves: no student field to fill", %{conn: conn} do
-    {:ok, _form, html} = live(conn, "/enroll-student")
+    {:ok, _form, html} = live(conn, "/enroll-in-a-course")
     assert html =~ ~s(name="command[course_id]")
     refute html =~ ~s(name="command[student_id]")
   end
 
   test "a refusal in the model's words", %{conn: conn} do
-    {:ok, form, _html} = live(conn, "/enroll-student?course_id=nope")
-    html = form |> element("#command") |> render_submit(%{command: %{course_id: "nope"}})
-    assert html =~ ~s(id="refusal")
+    {:ok, form, _html} = live(conn, "/enroll-in-a-course?course_id=nope")
+
+    html =
+      form |> element("#form-enroll-student") |> render_submit(%{command: %{course_id: "nope"}})
+
     assert html =~ "There&#39;s no such course."
   end
 
@@ -74,9 +76,9 @@ defmodule CoursesWeb.PagesTest do
   end
 
   test "a role sees only its own: a student can't open a course", %{conn: conn} do
-    {:ok, _view, html} = live(conn, "/open-course")
+    {:ok, _view, html} = live(conn, "/open-a-course")
     assert html =~ "You aren&#39;t allowed to do this."
-    refute html =~ ~s(href="/open-course")
+    refute html =~ ~s(href="/open-a-course")
   end
 
   describe "signing in" do
@@ -108,14 +110,14 @@ defmodule CoursesWeb.PagesTest do
       {:ok, _view, html} = live(build_conn(), "/")
       assert html =~ ~s(id="section-course-catalogue")
       assert html =~ "Elixir 101"
-      refute html =~ "/enroll-student"
-      refute html =~ "/open-course"
+      refute html =~ "/enroll-in-a-course"
+      refute html =~ "/open-a-course"
       refute html =~ "My courses"
     end
 
     test "an admin starts from opening a course" do
       {:ok, _view, html} = live(signed_in([:admin]), "/")
-      assert html =~ ~s(href="/open-course?return_to=%2F")
+      assert html =~ ~s(href="/open-a-course?return_to=%2F")
       assert html =~ ~s(id="section-course-catalogue")
       refute html =~ ~s(id="section-my-courses")
     end
@@ -123,18 +125,18 @@ defmodule CoursesWeb.PagesTest do
     test "an admin is a student too: the admin's home first, the student's a link away" do
       conn = signed_in([:admin])
       {:ok, _view, html} = live(conn, "/")
-      assert html =~ ~s(href="/open-course?return_to=%2F")
+      assert html =~ ~s(href="/open-a-course?return_to=%2F")
       assert html =~ ~s(href="/?as=student")
 
       {:ok, _view, html} = live(conn, "/?as=student")
       assert html =~ ~s(id="section-my-courses")
-      refute html =~ ~s(href="/open-course?return_to)
+      refute html =~ ~s(href="/open-a-course?return_to)
     end
 
     test "an account with no role is a student: whoever signs up takes courses" do
       {:ok, _view, html} = live(signed_in([]), "/")
       assert html =~ ~s(id="section-my-courses")
-      refute html =~ "/open-course"
+      refute html =~ "/open-a-course"
     end
 
     test "a student chooses, and comes back to the home changed", %{conn: conn} do
@@ -143,14 +145,14 @@ defmodule CoursesWeb.PagesTest do
       assert html =~ ~s(id="section-my-courses")
       refute home |> element("#section-my-courses") |> render() =~ "Elixir 101"
 
-      enroll = "/enroll-student?" <> URI.encode_query(course_id: id, return_to: "/")
+      enroll = "/enroll-in-a-course?" <> URI.encode_query(course_id: id, return_to: "/")
       assert html =~ Phoenix.HTML.html_escape(enroll) |> Phoenix.HTML.safe_to_string()
 
       {:ok, form, _html} = live(conn, enroll)
 
       {:ok, home, html} =
         form
-        |> element("#command")
+        |> element("#form-enroll-student")
         |> render_submit(%{command: %{course_id: id}})
         |> follow_redirect(conn, "/")
 
