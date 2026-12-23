@@ -15,7 +15,7 @@ defmodule Courses.Slices.EnrollStudent.Scenarios do
   scenario "There's no such course" do
     given []
     decide %EnrollStudent{course_id: "c1", student_id: "ana"}
-    expect {:error, :no_such_course}
+    expect({:error, :no_such_course}, says: "There's no such course.")
   end
 
   scenario "A full course takes no one else" do
@@ -25,7 +25,7 @@ defmodule Courses.Slices.EnrollStudent.Scenarios do
     ]
 
     decide %EnrollStudent{course_id: "c1", student_id: "ana"}
-    expect {:error, :course_full}
+    expect({:error, :course_full}, says: "The course is full: join its waitlist.")
   end
 
   scenario "A student enrolls in a course once" do
@@ -35,7 +35,7 @@ defmodule Courses.Slices.EnrollStudent.Scenarios do
     ]
 
     decide %EnrollStudent{course_id: "c1", student_id: "ana"}
-    expect {:error, :already_enrolled}
+    expect({:error, :already_enrolled}, says: "You're already in this course.")
   end
 
   scenario "A student takes at most three courses" do
@@ -47,7 +47,7 @@ defmodule Courses.Slices.EnrollStudent.Scenarios do
     ]
 
     decide %EnrollStudent{course_id: "c1", student_id: "ana"}
-    expect {:error, :too_many_courses}
+    expect({:error, :too_many_courses}, says: "You're in as many courses as you may take.")
   end
 
   scenario "A seat a student left is free again" do
@@ -68,6 +68,6 @@ defmodule Courses.Slices.EnrollStudent.Scenarios do
     ]
 
     decide %EnrollStudent{course_id: "c1", student_id: "ana"}
-    expect {:error, :course_full}
+    expect({:error, :course_full}, says: "The course is full: join its waitlist.")
   end
 end

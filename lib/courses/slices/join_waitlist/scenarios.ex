@@ -19,7 +19,7 @@ defmodule Courses.Slices.JoinWaitlist.Scenarios do
   scenario "A course with a free seat has no waitlist" do
     given [%CourseOpened{course_id: "c1", title: "Elixir 101", capacity: 2}]
     decide %JoinWaitlist{course_id: "c1", student_id: "ana"}
-    expect {:error, :seats_free}
+    expect({:error, :seats_free}, says: "The course has seats: enroll instead.")
   end
 
   scenario "A student waits once" do
@@ -30,12 +30,12 @@ defmodule Courses.Slices.JoinWaitlist.Scenarios do
     ]
 
     decide %JoinWaitlist{course_id: "c1", student_id: "ana"}
-    expect {:error, :already_waiting}
+    expect({:error, :already_waiting}, says: "You're already on its waitlist.")
   end
 
   scenario "There's no such course to wait for" do
     given []
     decide %JoinWaitlist{course_id: "c1", student_id: "ana"}
-    expect {:error, :no_such_course}
+    expect({:error, :no_such_course}, says: "There's no such course.")
   end
 end

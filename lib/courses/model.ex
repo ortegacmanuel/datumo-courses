@@ -33,14 +33,6 @@ defmodule Courses.Model do
 
   vocabulary do
     label :status, "Status", values: [enrolled: "Enrolled", waitlisted: "On the waitlist"]
-    message :no_seats, "A course needs at least one seat."
-    message :no_such_course, "There's no such course."
-    message :course_full, "The course is full: join its waitlist."
-    message :already_enrolled, "You're already in this course."
-    message :too_many_courses, "You're in as many courses as you may take."
-    message :not_enrolled, "You aren't in this course."
-    message :seats_free, "The course has seats: enroll instead."
-    message :already_waiting, "You're already on its waitlist."
   end
 
   actors do
@@ -57,13 +49,24 @@ defmodule Courses.Model do
         fields: [course_id: :string, title: :string, capacity: :integer],
         generated: [:course_id]
 
-      decider Slices.OpenCourse.Decider
-
       event Slices.OpenCourse.CourseOpened,
         fields: [course_id: :string, title: :string, capacity: :integer],
         tags: [:course_id]
 
-      scenarios Slices.OpenCourse.Scenarios
+      scenarios do
+        scenario "A course opens with its seats" do
+          given []
+          decide %OpenCourse{course_id: "c1", title: "Elixir 101", capacity: 2}
+          expect {:ok, [%CourseOpened{course_id: "c1", title: "Elixir 101", capacity: 2}]}
+        end
+
+        scenario "A course needs at least one seat" do
+          given []
+          decide %OpenCourse{course_id: "c1", title: "Elixir 101", capacity: 0}
+          expect({:error, :no_seats}, says: "A course needs at least one seat.")
+        end
+      end
+
       access :admin
     end
 
@@ -74,13 +77,10 @@ defmodule Courses.Model do
         fields: [course_id: :string, student_id: :string],
         generated: [:student_id]
 
-      decider Slices.EnrollStudent.Decider
-
       event Slices.EnrollStudent.StudentEnrolled,
         fields: [course_id: :string, student_id: :string],
         tags: [:course_id, :student_id]
 
-      scenarios Slices.EnrollStudent.Scenarios
       access :student
     end
 
@@ -91,13 +91,10 @@ defmodule Courses.Model do
         fields: [course_id: :string, student_id: :string],
         generated: [:student_id]
 
-      decider Slices.LeaveCourse.Decider
-
       event Slices.LeaveCourse.StudentLeftCourse,
         fields: [course_id: :string, student_id: :string],
         tags: [:course_id, :student_id]
 
-      scenarios Slices.LeaveCourse.Scenarios
       access :student
     end
 
@@ -120,7 +117,44 @@ defmodule Courses.Model do
         Slices.PromoteFromWaitlist.StudentPromoted
       ]
 
-      scenarios Slices.CourseCatalogue.Scenarios
+      scenarios do
+        scenario "Every course, with its seats taken" do
+          given [
+            %Slices.OpenCourse.CourseOpened{course_id: "c2", title: "Phoenix", capacity: 10},
+            %Slices.OpenCourse.CourseOpened{course_id: "c1", title: "Elixir 101", capacity: 2},
+            %Slices.EnrollStudent.StudentEnrolled{course_id: "c1", student_id: "ana"},
+            %Slices.EnrollStudent.StudentEnrolled{course_id: "c1", student_id: "bo"},
+            %Slices.LeaveCourse.StudentLeftCourse{course_id: "c1", student_id: "bo"},
+            %Slices.PromoteFromWaitlist.StudentPromoted{course_id: "c1", student_id: "cy"}
+          ]
+
+          read nil
+
+          expect [
+            %{
+              course_id: "c1",
+              title: "Elixir 101",
+              capacity: 2,
+              seated: 2,
+              next_step: "Join waitlist"
+            },
+            %{
+              course_id: "c2",
+              title: "Phoenix",
+              capacity: 10,
+              seated: 0,
+              next_step: "Enroll student"
+            }
+          ]
+        end
+
+        scenario "No course opened, an empty catalogue" do
+          given []
+          read nil
+          expect []
+        end
+      end
+
       access :public
       screen "Course catalogue"
     end
@@ -139,7 +173,6 @@ defmodule Courses.Model do
         Slices.JoinWaitlist.StudentWaitlisted
       ]
 
-      scenarios Slices.MyCourses.Scenarios
       access :student
       screen "My courses"
     end
@@ -153,13 +186,10 @@ defmodule Courses.Model do
         fields: [course_id: :string, student_id: :string],
         generated: [:student_id]
 
-      decider Slices.JoinWaitlist.Decider
-
       event Slices.JoinWaitlist.StudentWaitlisted,
         fields: [course_id: :string, student_id: :string],
         tags: [:course_id, :student_id]
 
-      scenarios Slices.JoinWaitlist.Scenarios
       access :student
     end
 
@@ -173,8 +203,6 @@ defmodule Courses.Model do
         Slices.JoinWaitlist.StudentWaitlisted,
         Slices.PromoteFromWaitlist.StudentPromoted
       ]
-
-      scenarios Slices.SeatsToFill.Scenarios
     end
 
     automation "Promote from waitlist" do
@@ -184,13 +212,9 @@ defmodule Courses.Model do
       command Slices.PromoteFromWaitlist.PromoteStudent,
         fields: [course_id: :string, student_id: :string]
 
-      decider Slices.PromoteFromWaitlist.Decider
-
       event Slices.PromoteFromWaitlist.StudentPromoted,
         fields: [course_id: :string, student_id: :string],
         tags: [:course_id, :student_id]
-
-      scenarios Slices.PromoteFromWaitlist.Scenarios
     end
   end
 

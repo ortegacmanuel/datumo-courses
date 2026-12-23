@@ -35,6 +35,6 @@ defmodule Courses.Slices.LeaveCourse.Scenarios do
     ]
 
     decide %LeaveCourse{course_id: "c1", student_id: "bo"}
-    expect {:error, :not_enrolled}
+    expect({:error, :not_enrolled}, says: "You aren't in this course.")
   end
 end

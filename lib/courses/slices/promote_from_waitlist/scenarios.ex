@@ -28,6 +28,6 @@ defmodule Courses.Slices.PromoteFromWaitlist.Scenarios do
     ]
 
     decide %PromoteStudent{course_id: "c1", student_id: "ana"}
-    expect {:error, :course_full}
+    expect({:error, :course_full}, says: "The course is full.")
   end
 end
