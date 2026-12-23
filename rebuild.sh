@@ -66,16 +66,8 @@ gen datumo.gen.state_view "My courses" --chapter "Enrollment" \
   --access student --returns list --fields "course_id:string title:string status:string" \
   --args "student_id:string"
 
-# The model's words: a status's, and every refusal's.
+# The model's words: a status's (each refusal says its own in its scenarios).
 gen datumo.gen.words label status "Status" --value enrolled=Enrolled --value "waitlisted=On the waitlist"
-gen datumo.gen.words message no_seats "A course needs at least one seat."
-gen datumo.gen.words message no_such_course "There's no such course."
-gen datumo.gen.words message course_full "The course is full: join its waitlist."
-gen datumo.gen.words message already_enrolled "You're already in this course."
-gen datumo.gen.words message too_many_courses "You're in as many courses as you may take."
-gen datumo.gen.words message not_enrolled "You aren't in this course."
-gen datumo.gen.words message seats_free "The course has seats: enroll instead."
-gen datumo.gen.words message already_waiting "You're already on its waitlist."
 
 # Who uses it: each access, in words; a student's home, chosen.
 gen datumo.gen.actor admin "Administrator"
@@ -96,11 +88,25 @@ gen datumo.pack.install Datumo.Auth --version 1 --set roles=admin,student --set 
   --access "Register account=public"
 
 # The model is the generators', so it's the same as this repository's.
-diff -u "$REPO/lib/courses/model.ex" lib/courses/model.ex
-echo "rebuild: the generators wrote this repository's model.ex"
+# What a person writes in model.ex, not the generators: each step's screen
+# (until the generators take --screen) and the inline scenarios (leaves, like
+# the slices' scenarios.ex). The rest must be the generators', line for line.
+python3 - "$REPO/lib/courses/model.ex" > "$WORK/model.generated.ex" <<'PY'
+import re, sys
+s = open(sys.argv[1]).read()
+s = re.sub(r"\n\n( *)scenarios do\n.*?\n\1end\n", "\n", s, flags=re.S)
+s = re.sub(r"\n *screen \"[^\"]*\"\n\n", "\n", s)
+s = re.sub(r"\n *screen \"[^\"]*\"\n", "\n", s)
+sys.stdout.write(s)
+PY
+diff -u "$WORK/model.generated.ex" lib/courses/model.ex
+echo "rebuild: the generators wrote this repository's model.ex (screens and inline scenarios aside)"
 
 # A person's part: the scenarios and the leaves, from this repository.
 git init -q && git add -A && git -c user.name=rebuild -c user.email=rebuild@example.com commit -qm generated
+cp "$REPO/lib/courses/model.ex" lib/courses/model.ex
+# Their scenarios are inline in model.ex: the generators' draft file goes.
+rm lib/courses/slices/open_course/scenarios.ex lib/courses/slices/course_catalogue/scenarios.ex
 cp -r "$REPO/lib/courses/slices/." lib/courses/slices/
 cp "$REPO/lib/courses/packs/auth.ex" lib/courses/packs/auth.ex
 cp "$REPO/lib/courses/identity.ex" lib/courses/identity.ex
