@@ -66,9 +66,6 @@ gen datumo.gen.state_view "My courses" --chapter "Enrollment" \
   --access student --returns list --fields "course_id:string title:string status:string" \
   --args "student_id:string"
 
-# The model's words: a status's (each refusal says its own in its scenarios).
-gen datumo.gen.words label status "Status" --value enrolled=Enrolled --value "waitlisted=On the waitlist"
-
 # Who uses it: each access, in words; a student's home, chosen.
 gen datumo.gen.actor admin "Administrator"
 gen datumo.gen.actor student "Student" --home-view "My courses" --home-view "Course catalogue"

@@ -6,7 +6,11 @@ defmodule CoursesWeb.Pages.MyCourses do
   what it may override.
   """
   use CoursesWeb, :live_view
-  use Datumo.Live.Page, model: Courses.Model, screen: "My courses"
+
+  use Datumo.Live.Page,
+    model: Courses.Model,
+    screen: "My courses",
+    values: [status: [enrolled: "Enrolled", waitlisted: "On the waitlist"]]
 
   import CoursesWeb.ModelComponents
 

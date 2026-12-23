@@ -14,7 +14,10 @@ defmodule CoursesWeb.Pages.Home do
       def home(_actor, default), do: default
   """
   use CoursesWeb, :live_view
-  use Datumo.Live.Home, model: Courses.Model
+
+  use Datumo.Live.Home,
+    model: Courses.Model,
+    values: [status: [enrolled: "Enrolled", waitlisted: "On the waitlist"]]
 
   import CoursesWeb.ModelComponents
 

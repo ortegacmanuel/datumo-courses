@@ -193,11 +193,11 @@ defmodule CoursesWeb.ModelComponents do
     """
   end
 
-  # A cell: the model's words for the value, or a quiet mark for nothing.
+  # A cell: the page's words for the value (else the model's), or a quiet mark for nothing.
   defp cell(datumo, column, row) do
     value = Datumo.Live.value(row, column.name)
 
-    case Datumo.Live.cell(datumo.model, datumo.title, column.name, value) do
+    case Datumo.Live.cell(datumo, column, value) do
       nil -> Phoenix.HTML.raw(~s(<span class="text-ink-faint" aria-label="none">·</span>))
       text -> text
     end

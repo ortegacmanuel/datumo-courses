@@ -31,10 +31,6 @@ defmodule Courses.Model do
     session: "auth_token",
     access: ["Register account": :public]
 
-  vocabulary do
-    label :status, "Status", values: [enrolled: "Enrolled", waitlisted: "On the waitlist"]
-  end
-
   actors do
     actor :admin, "Administrator"
     actor :student, "Student", home: [views: ["My courses", "Course catalogue"]]
