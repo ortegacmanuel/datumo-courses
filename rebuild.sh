@@ -66,9 +66,9 @@ gen datumo.gen.state_view "My courses" --chapter "Enrollment" \
   --access student --returns list --fields "course_id:string title:string status:string" \
   --args "student_id:string"
 
-# Who uses it: each access, in words; a student's home, chosen.
+# Who uses it: each access, in words. Where each starts is derived.
 gen datumo.gen.actor admin "Administrator"
-gen datumo.gen.actor student "Student" --home-view "My courses" --home-view "Course catalogue"
+gen datumo.gen.actor student "Student"
 gen datumo.gen.actor public "Visitor"
 
 # Who signs in: datumo_auth, an account per person and its roles. Its

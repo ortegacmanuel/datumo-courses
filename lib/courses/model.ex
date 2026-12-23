@@ -33,7 +33,7 @@ defmodule Courses.Model do
 
   actors do
     actor :admin, "Administrator"
-    actor :student, "Student", home: [views: ["My courses", "Course catalogue"]]
+    actor :student, "Student"
     actor :public, "Visitor"
   end
 

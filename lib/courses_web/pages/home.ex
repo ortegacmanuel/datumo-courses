@@ -5,13 +5,12 @@ defmodule CoursesWeb.Pages.Home do
   choices its rows open) and what it may start (the header's buttons).
   Nobody signed in: the app's landing (the `:public` slices).
 
-  What's on it is the model's default (`Datumo.Live.home/3`); say your
-  own per actor in `home/2`:
+  What's on it is where the model says the actor starts (`Model.menu/2`):
+  its own views first ("My courses"), then everyone's ("Course
+  catalogue"). To show fewer of them, say so per actor in config:
 
-      def home(%{role: :admin}, _default),
-        do: %{views: ["…"], actions: ["…"]}
-
-      def home(_actor, default), do: default
+      config :courses, Datumo.Live.Home,
+        homes: [admin: [views: ["…"], actions: ["…"]]]
   """
   use CoursesWeb, :live_view
 
