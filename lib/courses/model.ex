@@ -42,12 +42,14 @@ defmodule Courses.Model do
       screen "Open a course"
 
       command Slices.OpenCourse.OpenCourse,
-        fields: [course_id: :string, title: :string, capacity: :integer],
-        generated: [:course_id]
+        course_id: generated("c1", :id),
+        title: "Elixir 101",
+        capacity: 2
 
       event Slices.OpenCourse.CourseOpened,
-        fields: [course_id: :string, title: :string, capacity: :integer],
-        tags: [:course_id]
+        course_id: tag("c1"),
+        title: "Elixir 101",
+        capacity: 2
 
       scenarios do
         scenario "A course opens with its seats" do
@@ -70,12 +72,12 @@ defmodule Courses.Model do
       screen "Enroll in a course"
 
       command Slices.EnrollStudent.EnrollStudent,
-        fields: [course_id: :string, student_id: :string],
-        generated: [:student_id]
+        course_id: "c1",
+        student_id: generated("ana", actor: :account_id)
 
       event Slices.EnrollStudent.StudentEnrolled,
-        fields: [course_id: :string, student_id: :string],
-        tags: [:course_id, :student_id]
+        course_id: tag("c1"),
+        student_id: tag("ana")
 
       access :student
     end
@@ -84,14 +86,25 @@ defmodule Courses.Model do
       screen "My courses"
 
       command Slices.LeaveCourse.LeaveCourse,
-        fields: [course_id: :string, student_id: :string],
-        generated: [:student_id]
+        course_id: "c1",
+        student_id: generated("ana", actor: :account_id)
 
       event Slices.LeaveCourse.StudentLeftCourse,
-        fields: [course_id: :string, student_id: :string],
-        tags: [:course_id, :student_id]
+        course_id: tag("c1"),
+        student_id: tag("ana")
 
       access :student
+    end
+
+    # The seats fill again: Bo, then Cy. Elixir 101 is full.
+    repeats "Enroll student", as: "Bo enrolls" do
+      command Slices.EnrollStudent.EnrollStudent, course_id: "c1", student_id: "bo"
+      event Slices.EnrollStudent.StudentEnrolled, course_id: "c1", student_id: "bo"
+    end
+
+    repeats "Enroll student", as: "Cy enrolls" do
+      command Slices.EnrollStudent.EnrollStudent, course_id: "c1", student_id: "cy"
+      event Slices.EnrollStudent.StudentEnrolled, course_id: "c1", student_id: "cy"
     end
 
     state_view "Course catalogue" do
@@ -179,12 +192,12 @@ defmodule Courses.Model do
       screen "Join the waitlist"
 
       command Slices.JoinWaitlist.JoinWaitlist,
-        fields: [course_id: :string, student_id: :string],
-        generated: [:student_id]
+        course_id: "c1",
+        student_id: generated("dee", actor: :account_id)
 
       event Slices.JoinWaitlist.StudentWaitlisted,
-        fields: [course_id: :string, student_id: :string],
-        tags: [:course_id, :student_id]
+        course_id: tag("c1"),
+        student_id: tag("dee")
 
       access :student
     end
@@ -199,6 +212,12 @@ defmodule Courses.Model do
         Slices.JoinWaitlist.StudentWaitlisted,
         Slices.PromoteFromWaitlist.StudentPromoted
       ]
+    end
+
+    # A seat for Dee: Bo leaves.
+    repeats "Leave course", as: "Bo leaves" do
+      command Slices.LeaveCourse.LeaveCourse, course_id: "c1", student_id: "bo"
+      event Slices.LeaveCourse.StudentLeftCourse, course_id: "c1", student_id: "bo"
     end
 
     automation "Promote from waitlist" do

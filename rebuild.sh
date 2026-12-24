@@ -86,18 +86,81 @@ gen datumo.pack.install Datumo.Auth --version 1 --set roles=admin,student --set 
 
 # The model is the generators', so it's the same as this repository's.
 # What a person writes in model.ex, not the generators: each step's screen
-# (until the generators take --screen) and the inline scenarios (leaves, like
-# the slices' scenarios.ex). The rest must be the generators', line for line.
-python3 - "$REPO/lib/courses/model.ex" > "$WORK/model.generated.ex" <<'PY'
+# (until the generators take --screen), the inline scenarios (leaves, like
+# the slices' scenarios.ex) and the story: the example values on the command
+# and event lines, and the repeats that retell a step (Datumo 0.7.92). A line
+# is compared by its element and its field names; the rest must be the
+# generators', line for line.
+cat > "$WORK/normalize.py" <<'PY'
 import re, sys
-s = open(sys.argv[1]).read()
-s = re.sub(r"\n\n( *)scenarios do\n.*?\n\1end\n", "\n", s, flags=re.S)
-s = re.sub(r"\n *screen \"[^\"]*\"\n\n", "\n", s)
-s = re.sub(r"\n *screen \"[^\"]*\"\n", "\n", s)
-sys.stdout.write(s)
+
+def depth_scan(text):
+    """Top-level `key:` names of a keyword list, outside brackets and strings."""
+    keys, depth, i, start, in_str = [], 0, 0, True, False
+    while i < len(text):
+        c = text[i]
+        if in_str:
+            if c == "\\": i += 1
+            elif c == '"': in_str = False
+        elif c == '"': in_str = True
+        elif c in "([{": depth += 1
+        elif c in ")]}": depth -= 1
+        elif c == "," and depth == 0: start = True
+        elif start and not c.isspace():
+            m = re.match(r"(\w+): ", text[i:])
+            if m: keys.append(m.group(1))
+            start = False
+        i += 1
+    return keys
+
+def balance(text):
+    return sum(text.count(o) - text.count(c) for o, c in ("()", "[]", "{}"))
+
+def fields(body):
+    m = re.search(r"\bfields: \[", body)
+    if m:
+        inner, depth = "", 1
+        for c in body[m.end():]:
+            depth += c in "([{"
+            depth -= c in ")]}"
+            if depth == 0: break
+            inner += c
+        return depth_scan(inner)
+    return [k for k in depth_scan(body) if k not in ("name",)]
+
+def normalize(s):
+    s = re.sub(r"\n\n( *)scenarios do\n.*?\n\1end\n", "\n", s, flags=re.S)
+    s = re.sub(r"\n *screen \"[^\"]*\"\n", "\n", s)
+    lines, out, i = s.split("\n"), [], 0
+    while i < len(lines):
+        line = lines[i]
+        m = re.match(r"^( *)repeats .* do$", line)
+        if m:
+            while out and out[-1].strip().startswith("#"): out.pop()
+            indent = m.group(1)
+            while lines[i] != indent + "end": i += 1
+            i += 1
+            continue
+        m = re.match(r"^( *)(command|event) ([\w.]+)(.*)$", line)
+        if m:
+            stmt = line
+            while stmt.rstrip().endswith(",") or balance(stmt) > 0:
+                i += 1
+                stmt += "\n" + lines[i]
+            body = stmt[len(m.group(1) + m.group(2) + " " + m.group(3)):].lstrip(",")
+            out.append(f"{m.group(1)}{m.group(2)} {m.group(3)} ({', '.join(fields(body))})")
+        else:
+            out.append(line)
+        i += 1
+    s = re.sub(r"\n{3,}", "\n\n", "\n".join(out))
+    return re.sub(r" do\n\n", " do\n", s)
+
+sys.stdout.write(normalize(open(sys.argv[1]).read()))
 PY
-diff -u "$WORK/model.generated.ex" lib/courses/model.ex
-echo "rebuild: the generators wrote this repository's model.ex (screens and inline scenarios aside)"
+python3 "$WORK/normalize.py" "$REPO/lib/courses/model.ex" > "$WORK/model.repo.ex"
+python3 "$WORK/normalize.py" lib/courses/model.ex > "$WORK/model.generated.ex"
+diff -u "$WORK/model.generated.ex" "$WORK/model.repo.ex"
+echo "rebuild: the generators wrote this repository's model.ex (screens, inline scenarios and the story aside)"
 
 # A person's part: the scenarios and the leaves, from this repository.
 git init -q && git add -A && git -c user.name=rebuild -c user.email=rebuild@example.com commit -qm generated
