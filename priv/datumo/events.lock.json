@@ -12,11 +12,6 @@
         "course": [
           "course_id"
         ]
-      },
-      "types": {
-        "capacity": "integer",
-        "course_id": "string",
-        "title": "string"
       }
     },
     "StudentEnrolled": {
@@ -32,10 +27,6 @@
         "student": [
           "student_id"
         ]
-      },
-      "types": {
-        "course_id": "string",
-        "student_id": "string"
       }
     },
     "StudentLeftCourse": {
@@ -51,10 +42,6 @@
         "student": [
           "student_id"
         ]
-      },
-      "types": {
-        "course_id": "string",
-        "student_id": "string"
       }
     },
     "StudentPromoted": {
@@ -70,10 +57,6 @@
         "student": [
           "student_id"
         ]
-      },
-      "types": {
-        "course_id": "string",
-        "student_id": "string"
       }
     },
     "StudentWaitlisted": {
@@ -89,10 +72,6 @@
         "student": [
           "student_id"
         ]
-      },
-      "types": {
-        "course_id": "string",
-        "student_id": "string"
       }
     },
     "datumo.auth.AccountImported": {
@@ -112,13 +91,6 @@
         "datumo.auth.account": [
           "account_id"
         ]
-      },
-      "types": {
-        "account_id": "string",
-        "email": "string",
-        "imported_from": "string",
-        "password_hash": "string",
-        "registered_at": "string"
       }
     },
     "datumo.auth.AccountRegistered": {
@@ -137,12 +109,6 @@
         "datumo.auth.account": [
           "account_id"
         ]
-      },
-      "types": {
-        "account_id": "string",
-        "email": "string",
-        "password_hash": "string",
-        "registered_at": "string"
       }
     },
     "datumo.auth.ApiKeyIssued": {
@@ -164,13 +130,6 @@
         "datumo.auth.token": [
           "fingerprint"
         ]
-      },
-      "types": {
-        "account_id": "string",
-        "fingerprint": "string",
-        "issued_at": "string",
-        "key_id": "string",
-        "name": "string"
       }
     },
     "datumo.auth.ApiKeyRevoked": {
@@ -191,12 +150,6 @@
         "datumo.auth.token": [
           "fingerprint"
         ]
-      },
-      "types": {
-        "account_id": "string",
-        "fingerprint": "string",
-        "key_id": "string",
-        "revoked_at": "string"
       }
     },
     "datumo.auth.PasswordRehashed": {
@@ -213,11 +166,6 @@
         "datumo.auth.account": [
           "account_id"
         ]
-      },
-      "types": {
-        "account_id": "string",
-        "password_hash": "string",
-        "rehashed_at": "string"
       }
     },
     "datumo.auth.RoleGranted": {
@@ -231,11 +179,6 @@
         "datumo.auth.account": [
           "account_id"
         ]
-      },
-      "types": {
-        "account_id": "string",
-        "granted_at": "string",
-        "role": "string"
       }
     },
     "datumo.auth.RoleRevoked": {
@@ -249,11 +192,6 @@
         "datumo.auth.account": [
           "account_id"
         ]
-      },
-      "types": {
-        "account_id": "string",
-        "revoked_at": "string",
-        "role": "string"
       }
     },
     "datumo.auth.SessionEnded": {
@@ -270,11 +208,6 @@
         "datumo.auth.session": [
           "fingerprint"
         ]
-      },
-      "types": {
-        "account_id": "string",
-        "ended_at": "string",
-        "fingerprint": "string"
       }
     },
     "datumo.auth.SessionRenewed": {
@@ -293,12 +226,6 @@
           "fingerprint",
           "previous_fingerprint"
         ]
-      },
-      "types": {
-        "account_id": "string",
-        "fingerprint": "string",
-        "previous_fingerprint": "string",
-        "renewed_at": "string"
       }
     },
     "datumo.auth.SessionStarted": {
@@ -315,11 +242,6 @@
         "datumo.auth.session": [
           "fingerprint"
         ]
-      },
-      "types": {
-        "account_id": "string",
-        "fingerprint": "string",
-        "started_at": "string"
       }
     }
   }
