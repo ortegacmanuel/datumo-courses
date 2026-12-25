@@ -87,10 +87,11 @@ gen datumo.pack.install Datumo.Auth --version 1 --set roles=admin,student --set 
 # The model is the generators', so it's the same as this repository's.
 # What a person writes in model.ex, not the generators: each step's screen
 # (until the generators take --screen), the inline scenarios (leaves, like
-# the slices' scenarios.ex) and the story: the example values on the command
-# and event lines, and the repeats that retell a step (Datumo 0.7.92). A line
-# is compared by its element and its field names; the rest must be the
-# generators', line for line.
+# the slices' scenarios.ex) and the story: the example values on the command,
+# event and read model lines, each step's reads, the to-do row, and the
+# repeats that retell a step (Datumo 0.7.92, 0.7.94). A line is compared by
+# its element and its field names; the rest must be the generators', line
+# for line.
 cat > "$WORK/normalize.py" <<'PY'
 import re, sys
 
@@ -128,8 +129,37 @@ def fields(body):
         return depth_scan(inner)
     return [k for k in depth_scan(body) if k not in ("name",)]
 
+def first_row(body):
+    m = re.search(r"\brows?: \[", body)
+    if not m:
+        return []
+    rest = body[m.end():].lstrip()
+    if not rest.startswith("["):
+        if body[m.start():].startswith("rows"):
+            return []
+        rest = "[" + rest
+    inner, depth = "", 0
+    for c in rest:
+        depth += c in "([{"
+        depth -= c in ")]}"
+        inner += c
+        if depth == 0:
+            break
+    return depth_scan(inner[1:-1])
+
+def view_fields(body):
+    return fields(body) if re.search(r"\bfields: \[", body) else first_row(body)
+
+def statement(lines, i):
+    stmt = lines[i]
+    while stmt.rstrip().endswith(",") or balance(stmt) > 0:
+        i += 1
+        stmt += "\n" + lines[i]
+    return stmt, i
+
 def normalize(s):
     s = re.sub(r"\n\n( *)scenarios do\n.*?\n\1end\n", "\n", s, flags=re.S)
+    s = re.sub(r"\n *#[^\n]*", "", s)
     s = re.sub(r"\n *screen \"[^\"]*\"\n", "\n", s)
     lines, out, i = s.split("\n"), [], 0
     while i < len(lines):
@@ -141,19 +171,34 @@ def normalize(s):
             while lines[i] != indent + "end": i += 1
             i += 1
             continue
+        if re.match(r"^ *reads ", line):
+            _, i = statement(lines, i)
+            i += 1
+            continue
+        m = re.match(r'^( *)todo ("[^"]*")', line)
+        if m:
+            _, i = statement(lines, i)
+            out.append(f"{m.group(1)}todo {m.group(2)}")
+            i += 1
+            continue
+        m = re.match(r"^( *)read_model ([\w.]+)(.*)$", line)
+        if m:
+            stmt, i = statement(lines, i)
+            body = stmt[len(m.group(1) + "read_model " + m.group(2)):].lstrip(",")
+            out.append(f"{m.group(1)}read_model {m.group(2)} ({', '.join(view_fields(body))})")
+            i += 1
+            continue
         m = re.match(r"^( *)(command|event) ([\w.]+)(.*)$", line)
         if m:
-            stmt = line
-            while stmt.rstrip().endswith(",") or balance(stmt) > 0:
-                i += 1
-                stmt += "\n" + lines[i]
+            stmt, i = statement(lines, i)
             body = stmt[len(m.group(1) + m.group(2) + " " + m.group(3)):].lstrip(",")
             out.append(f"{m.group(1)}{m.group(2)} {m.group(3)} ({', '.join(fields(body))})")
         else:
             out.append(line)
         i += 1
     s = re.sub(r"\n{3,}", "\n\n", "\n".join(out))
-    return re.sub(r" do\n\n", " do\n", s)
+    s = re.sub(r" do\n\n", " do\n", s)
+    return re.sub(r"\n\n( *end\n)", r"\n\1", s)
 
 sys.stdout.write(normalize(open(sys.argv[1]).read()))
 PY

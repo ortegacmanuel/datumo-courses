@@ -62,7 +62,15 @@ config :phoenix, :json_library, Jason
 # addresses use domains kept for examples.
 config :courses, Datumo.Rules,
   model: Courses.Model,
-  strict: [:example_types, :example_emails, :stories, :carry]
+  strict: [
+    :example_types,
+    :example_emails,
+    :stories,
+    :carry,
+    :left_only,
+    :reads_once,
+    :view_reads
+  ]
 
 # "Available now" (Datumo.Available, experimental): each action on a home,
 # and each row's links, is tried first; what the decider would refuse is

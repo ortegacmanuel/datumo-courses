@@ -108,23 +108,22 @@ defmodule Courses.Model do
     end
 
     state_view "Course catalogue" do
-      read_model Slices.CourseCatalogue.ReadModel,
-        returns: :list,
-        fields: [
-          course_id: :string,
-          title: :string,
-          capacity: :integer,
-          seated: :integer,
-          next_step: :string
-        ],
-        next_step: :next_step
-
       reads [
         Slices.OpenCourse.CourseOpened,
         Slices.EnrollStudent.StudentEnrolled,
-        Slices.LeaveCourse.StudentLeftCourse,
-        Slices.PromoteFromWaitlist.StudentPromoted
+        Slices.LeaveCourse.StudentLeftCourse
       ]
+
+      read_model Slices.CourseCatalogue.ReadModel,
+        rows: [
+          [
+            course_id: "c1",
+            title: "Elixir 101",
+            capacity: 2,
+            seated: derived(2),
+            next_step: step("Join waitlist")
+          ]
+        ]
 
       scenarios do
         scenario "Every course, with its seats taken" do
@@ -169,18 +168,15 @@ defmodule Courses.Model do
     end
 
     state_view "My courses" do
-      read_model Slices.MyCourses.ReadModel,
-        returns: :list,
-        fields: [course_id: :string, title: :string, status: :string],
-        args: [student_id: :string]
-
       reads [
         Slices.OpenCourse.CourseOpened,
         Slices.EnrollStudent.StudentEnrolled,
-        Slices.LeaveCourse.StudentLeftCourse,
-        Slices.PromoteFromWaitlist.StudentPromoted,
-        Slices.JoinWaitlist.StudentWaitlisted
+        Slices.LeaveCourse.StudentLeftCourse
       ]
+
+      read_model Slices.MyCourses.ReadModel,
+        args: [student_id: "bo"],
+        rows: [[course_id: "c1", title: "Elixir 101", status: derived("enrolled")]]
 
       access :student
       screen "My courses"
@@ -202,16 +198,24 @@ defmodule Courses.Model do
       access :student
     end
 
-    state_view "Seats to fill" do
-      read_model Slices.SeatsToFill.ReadModel
+    repeats "My courses", as: "Dee is waiting" do
+      reads Slices.JoinWaitlist.StudentWaitlisted
 
+      read_model Slices.MyCourses.ReadModel,
+        args: [student_id: "dee"],
+        rows: [[course_id: "c1", title: "Elixir 101", status: "waitlisted"]]
+    end
+
+    # Elixir 101 is full: no seat to fill yet.
+    state_view "Seats to fill" do
       reads [
         Slices.OpenCourse.CourseOpened,
         Slices.EnrollStudent.StudentEnrolled,
         Slices.LeaveCourse.StudentLeftCourse,
-        Slices.JoinWaitlist.StudentWaitlisted,
-        Slices.PromoteFromWaitlist.StudentPromoted
+        Slices.JoinWaitlist.StudentWaitlisted
       ]
+
+      read_model Slices.SeatsToFill.ReadModel, rows: []
     end
 
     # A seat for Dee: Bo leaves.
@@ -220,16 +224,48 @@ defmodule Courses.Model do
       event Slices.LeaveCourse.StudentLeftCourse, course_id: "c1", student_id: "bo"
     end
 
+    repeats "Seats to fill", as: "A seat for Dee" do
+      read_model Slices.SeatsToFill.ReadModel, rows: [[course_id: "c1", student_id: "dee"]]
+    end
+
     automation "Promote from waitlist" do
       processor Slices.PromoteFromWaitlist.Processor, name: "Waitlist promoter"
-      todo "Seats to fill"
+      todo "Seats to fill", row: [course_id: "c1", student_id: "dee"]
 
-      command Slices.PromoteFromWaitlist.PromoteStudent,
-        fields: [course_id: :string, student_id: :string]
+      command Slices.PromoteFromWaitlist.PromoteStudent, course_id: "c1", student_id: "dee"
 
       event Slices.PromoteFromWaitlist.StudentPromoted,
-        fields: [course_id: :string, student_id: :string],
-        tags: [:course_id, :student_id]
+        course_id: tag("c1"),
+        student_id: tag("dee")
+    end
+
+    # Dee has the seat: nothing left to fill, Elixir 101 full again.
+    repeats "Seats to fill", as: "Nothing left to fill" do
+      reads Slices.PromoteFromWaitlist.StudentPromoted
+      read_model Slices.SeatsToFill.ReadModel, rows: []
+    end
+
+    repeats "Course catalogue", as: "Full again" do
+      reads Slices.PromoteFromWaitlist.StudentPromoted
+
+      read_model Slices.CourseCatalogue.ReadModel,
+        rows: [
+          [
+            course_id: "c1",
+            title: "Elixir 101",
+            capacity: 2,
+            seated: 2,
+            next_step: "Join waitlist"
+          ]
+        ]
+    end
+
+    repeats "My courses", as: "Dee is in" do
+      reads Slices.PromoteFromWaitlist.StudentPromoted
+
+      read_model Slices.MyCourses.ReadModel,
+        args: [student_id: "dee"],
+        rows: [[course_id: "c1", title: "Elixir 101", status: "enrolled"]]
     end
   end
 
