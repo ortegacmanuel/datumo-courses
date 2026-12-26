@@ -55,13 +55,16 @@ gen datumo.gen.automation "Promote from waitlist" --chapter "Waitlist" \
 gen datumo.gen.reads "Seats to fill" StudentPromoted
 
 # The pages' view: every course, its seats taken (its shape in the model).
-gen datumo.gen.state_view "Course catalogue" --chapter "Enrollment" \
+# Told right after opening a course (Datumo 0.7.97): that step reads only
+# CourseOpened; what's told later, it reads on its repeats.
+gen datumo.gen.state_view "Course catalogue" --chapter "Enrollment" --after "Open course" \
   --reads CourseOpened,StudentEnrolled,StudentLeftCourse,StudentPromoted --access public \
   --returns list --fields "course_id:string title:string capacity:integer seated:integer next_step:string" \
   --next-step next_step
 
-# A student's own courses, scoped by who asks (the home's view).
-gen datumo.gen.state_view "My courses" --chapter "Enrollment" \
+# A student's own courses, scoped by who asks (the home's view), told
+# right after enrolling.
+gen datumo.gen.state_view "My courses" --chapter "Enrollment" --after "Enroll student" \
   --reads CourseOpened,StudentEnrolled,StudentLeftCourse,StudentPromoted,StudentWaitlisted \
   --access student --returns list --fields "course_id:string title:string status:string" \
   --args "student_id:string"

@@ -62,51 +62,9 @@ defmodule Courses.Model do
       access :admin
     end
 
-    state_change "Enroll student" do
-      screen "Enroll in a course"
-
-      command EnrollStudent,
-        course_id: "c1",
-        student_id: generated("ana", actor: :account_id)
-
-      event StudentEnrolled,
-        course_id: tag("c1"),
-        student_id: tag("ana")
-
-      access :student
-    end
-
-    state_change "Leave course" do
-      screen "My courses"
-
-      command LeaveCourse,
-        course_id: "c1",
-        student_id: generated("ana", actor: :account_id)
-
-      event StudentLeftCourse,
-        course_id: tag("c1"),
-        student_id: tag("ana")
-
-      access :student
-    end
-
-    # The seats fill again: Bo, then Cy. Elixir 101 is full.
-    repeats "Enroll student", as: "Bo enrolls" do
-      command EnrollStudent, course_id: "c1", student_id: "bo"
-      event StudentEnrolled, course_id: "c1", student_id: "bo"
-    end
-
-    repeats "Enroll student", as: "Cy enrolls" do
-      command EnrollStudent, course_id: "c1", student_id: "cy"
-      event StudentEnrolled, course_id: "c1", student_id: "cy"
-    end
-
+    # One course, no seat taken: a student may enroll.
     state_view "Course catalogue" do
-      reads [
-        Slices.OpenCourse.CourseOpened,
-        Slices.EnrollStudent.StudentEnrolled,
-        Slices.LeaveCourse.StudentLeftCourse
-      ]
+      reads Slices.OpenCourse.CourseOpened
 
       read_model Slices.CourseCatalogue.ReadModel,
         rows: [
@@ -114,8 +72,8 @@ defmodule Courses.Model do
             course_id: "c1",
             title: "Elixir 101",
             capacity: 2,
-            seated: derived(2),
-            next_step: step("Join waitlist")
+            seated: derived(0),
+            next_step: step("Enroll student")
           ]
         ]
 
@@ -161,19 +119,77 @@ defmodule Courses.Model do
       screen "Course catalogue"
     end
 
+    state_change "Enroll student" do
+      screen "Enroll in a course"
+
+      command EnrollStudent,
+        course_id: "c1",
+        student_id: generated("ana", actor: :account_id)
+
+      event StudentEnrolled,
+        course_id: tag("c1"),
+        student_id: tag("ana")
+
+      access :student
+    end
+
+    # Ana is in Elixir 101.
     state_view "My courses" do
-      reads [
-        Slices.OpenCourse.CourseOpened,
-        Slices.EnrollStudent.StudentEnrolled,
-        Slices.LeaveCourse.StudentLeftCourse
-      ]
+      reads [Slices.OpenCourse.CourseOpened, Slices.EnrollStudent.StudentEnrolled]
 
       read_model Slices.MyCourses.ReadModel,
-        args: [student_id: "bo"],
+        args: [student_id: "ana"],
         rows: [[course_id: "c1", title: "Elixir 101", status: derived("enrolled")]]
 
       access :student
       screen "My courses"
+    end
+
+    state_change "Leave course" do
+      screen "My courses"
+
+      command LeaveCourse,
+        course_id: "c1",
+        student_id: generated("ana", actor: :account_id)
+
+      event StudentLeftCourse,
+        course_id: tag("c1"),
+        student_id: tag("ana")
+
+      access :student
+    end
+
+    # Ana has left: her courses are empty.
+    repeats "My courses", as: "Ana has left" do
+      reads Slices.LeaveCourse.StudentLeftCourse
+      read_model Slices.MyCourses.ReadModel, args: [student_id: "ana"], rows: []
+    end
+
+    # The seats fill again: Bo, then Cy. Elixir 101 is full.
+    repeats "Enroll student", as: "Bo enrolls" do
+      command EnrollStudent, course_id: "c1", student_id: "bo"
+      event StudentEnrolled, course_id: "c1", student_id: "bo"
+    end
+
+    repeats "Enroll student", as: "Cy enrolls" do
+      command EnrollStudent, course_id: "c1", student_id: "cy"
+      event StudentEnrolled, course_id: "c1", student_id: "cy"
+    end
+
+    # Two seats taken: Elixir 101 is full, the next step is the waitlist.
+    repeats "Course catalogue", as: "Elixir 101 is full" do
+      reads [Slices.EnrollStudent.StudentEnrolled, Slices.LeaveCourse.StudentLeftCourse]
+
+      read_model Slices.CourseCatalogue.ReadModel,
+        rows: [
+          [
+            course_id: "c1",
+            title: "Elixir 101",
+            capacity: 2,
+            seated: 2,
+            next_step: "Join waitlist"
+          ]
+        ]
     end
   end
 
