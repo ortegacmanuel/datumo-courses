@@ -79,6 +79,11 @@ config :courses, Datumo.Rules,
 # shown greyed out with why (`show_refused`), what has nothing to do goes.
 config :courses, Datumo.Available, enabled: true, show_refused: true
 
+# Landing from the story (Datumo 0.7.98, experimental): after an action, the
+# view the story tells right after it (enrolling lands on My courses), then
+# the derived landing.
+config :courses, Datumo.Loop, landing: :story
+
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{config_env()}.exs"
