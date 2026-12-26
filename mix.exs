@@ -41,7 +41,7 @@ defmodule Courses.MixProject do
   defp deps do
     [
       # The framework: the model, its slices, scenarios, transports.
-      {:datumo, "~> 0.7.94"},
+      {:datumo, "~> 0.7.95"},
       # Its pages: forms, tables and navigation from the model.
       {:datumo_live, "~> 0.1.28"},
       # Accounts, sign-in and sessions, as a pack of the model.

@@ -1,16 +1,5 @@
 defmodule Courses.Slices.MyCourses.ReadModel do
-  @behaviour Datumo.StateView
-
-  @impl true
-  def query(_args),
-    do:
-      Datumo.Query.types([
-        "CourseOpened",
-        "StudentEnrolled",
-        "StudentLeftCourse",
-        "StudentPromoted",
-        "StudentWaitlisted"
-      ])
+  use Datumo.StateView
 
   # Titles by course, and each student's place in each course.
   @impl true

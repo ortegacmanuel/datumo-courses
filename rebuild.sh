@@ -91,7 +91,8 @@ gen datumo.pack.install Datumo.Auth --version 1 --set roles=admin,student --set 
 # event and read model lines, each step's reads, the to-do row, and the
 # repeats that retell a step (Datumo 0.7.92, 0.7.94). A line is compared by
 # its element and its field names; the rest must be the generators', line
-# for line.
+# for line. The command and event modules are derived from their lines
+# (Datumo 0.7.95): no file holds them.
 cat > "$WORK/normalize.py" <<'PY'
 import re, sys
 
@@ -196,9 +197,9 @@ def normalize(s):
         else:
             out.append(line)
         i += 1
-    s = re.sub(r"\n{3,}", "\n\n", "\n".join(out))
-    s = re.sub(r" do\n\n", " do\n", s)
-    return re.sub(r"\n\n( *end\n)", r"\n\1", s)
+    # Blank lines are the formatter's: a line with its values on several
+    # lines gets them around it.
+    return "\n".join(l for l in out if l.strip()) + "\n"
 
 sys.stdout.write(normalize(open(sys.argv[1]).read()))
 PY
@@ -211,7 +212,10 @@ echo "rebuild: the generators wrote this repository's model.ex (screens, inline 
 git init -q && git add -A && git -c user.name=rebuild -c user.email=rebuild@example.com commit -qm generated
 cp "$REPO/lib/courses/model.ex" lib/courses/model.ex
 # Their scenarios are inline in model.ex: the generators' draft file goes.
-rm lib/courses/slices/open_course/scenarios.ex lib/courses/slices/course_catalogue/scenarios.ex
+rm -f lib/courses/slices/open_course/scenarios.ex lib/courses/slices/course_catalogue/scenarios.ex
+# Their generated fields come from the id and the actor, said on the lines
+# (`generated("c1", :id)`): the generators' Input stubs go.
+rm -f lib/courses/slices/*/input.ex
 cp -r "$REPO/lib/courses/slices/." lib/courses/slices/
 cp "$REPO/lib/courses/packs/auth.ex" lib/courses/packs/auth.ex
 cp "$REPO/lib/courses/identity.ex" lib/courses/identity.ex

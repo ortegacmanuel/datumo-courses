@@ -59,7 +59,8 @@ config :phoenix, :json_library, Jason
 # The architecture rules (`Datumo.Rules`) and what the Datumo tasks read:
 # `model:` is the event model. `strict:` holds warning rules as errors: the
 # scenarios' example values cast exactly to their types and their e-mail
-# addresses use domains kept for examples.
+# addresses use domains kept for examples; every command and event is
+# derived from its line or the app's own (`own(…)`).
 config :courses, Datumo.Rules,
   model: Courses.Model,
   strict: [
@@ -69,7 +70,8 @@ config :courses, Datumo.Rules,
     :carry,
     :left_only,
     :reads_once,
-    :view_reads
+    :view_reads,
+    :derived_modules
   ]
 
 # "Available now" (Datumo.Available, experimental): each action on a home,

@@ -41,23 +41,17 @@ defmodule Courses.Model do
     state_change "Open course" do
       screen "Open a course"
 
-      command Slices.OpenCourse.OpenCourse,
+      command OpenCourse,
         course_id: generated("c1", :id),
         title: "Elixir 101",
         capacity: 2
 
-      event Slices.OpenCourse.CourseOpened,
+      event CourseOpened,
         course_id: tag("c1"),
         title: "Elixir 101",
         capacity: 2
 
       scenarios do
-        scenario "A course opens with its seats" do
-          given []
-          decide %OpenCourse{course_id: "c1", title: "Elixir 101", capacity: 2}
-          expect {:ok, [%CourseOpened{course_id: "c1", title: "Elixir 101", capacity: 2}]}
-        end
-
         scenario "A course needs at least one seat" do
           given []
           decide %OpenCourse{course_id: "c1", title: "Elixir 101", capacity: 0}
@@ -71,11 +65,11 @@ defmodule Courses.Model do
     state_change "Enroll student" do
       screen "Enroll in a course"
 
-      command Slices.EnrollStudent.EnrollStudent,
+      command EnrollStudent,
         course_id: "c1",
         student_id: generated("ana", actor: :account_id)
 
-      event Slices.EnrollStudent.StudentEnrolled,
+      event StudentEnrolled,
         course_id: tag("c1"),
         student_id: tag("ana")
 
@@ -85,11 +79,11 @@ defmodule Courses.Model do
     state_change "Leave course" do
       screen "My courses"
 
-      command Slices.LeaveCourse.LeaveCourse,
+      command LeaveCourse,
         course_id: "c1",
         student_id: generated("ana", actor: :account_id)
 
-      event Slices.LeaveCourse.StudentLeftCourse,
+      event StudentLeftCourse,
         course_id: tag("c1"),
         student_id: tag("ana")
 
@@ -98,13 +92,13 @@ defmodule Courses.Model do
 
     # The seats fill again: Bo, then Cy. Elixir 101 is full.
     repeats "Enroll student", as: "Bo enrolls" do
-      command Slices.EnrollStudent.EnrollStudent, course_id: "c1", student_id: "bo"
-      event Slices.EnrollStudent.StudentEnrolled, course_id: "c1", student_id: "bo"
+      command EnrollStudent, course_id: "c1", student_id: "bo"
+      event StudentEnrolled, course_id: "c1", student_id: "bo"
     end
 
     repeats "Enroll student", as: "Cy enrolls" do
-      command Slices.EnrollStudent.EnrollStudent, course_id: "c1", student_id: "cy"
-      event Slices.EnrollStudent.StudentEnrolled, course_id: "c1", student_id: "cy"
+      command EnrollStudent, course_id: "c1", student_id: "cy"
+      event StudentEnrolled, course_id: "c1", student_id: "cy"
     end
 
     state_view "Course catalogue" do
@@ -187,11 +181,11 @@ defmodule Courses.Model do
     state_change "Join waitlist" do
       screen "Join the waitlist"
 
-      command Slices.JoinWaitlist.JoinWaitlist,
+      command JoinWaitlist,
         course_id: "c1",
         student_id: generated("dee", actor: :account_id)
 
-      event Slices.JoinWaitlist.StudentWaitlisted,
+      event StudentWaitlisted,
         course_id: tag("c1"),
         student_id: tag("dee")
 
@@ -220,8 +214,8 @@ defmodule Courses.Model do
 
     # A seat for Dee: Bo leaves.
     repeats "Leave course", as: "Bo leaves" do
-      command Slices.LeaveCourse.LeaveCourse, course_id: "c1", student_id: "bo"
-      event Slices.LeaveCourse.StudentLeftCourse, course_id: "c1", student_id: "bo"
+      command LeaveCourse, course_id: "c1", student_id: "bo"
+      event StudentLeftCourse, course_id: "c1", student_id: "bo"
     end
 
     repeats "Seats to fill", as: "A seat for Dee" do
@@ -232,9 +226,9 @@ defmodule Courses.Model do
       processor Slices.PromoteFromWaitlist.Processor, name: "Waitlist promoter"
       todo "Seats to fill", row: [course_id: "c1", student_id: "dee"]
 
-      command Slices.PromoteFromWaitlist.PromoteStudent, course_id: "c1", student_id: "dee"
+      command PromoteStudent, course_id: "c1", student_id: "dee"
 
-      event Slices.PromoteFromWaitlist.StudentPromoted,
+      event StudentPromoted,
         course_id: tag("c1"),
         student_id: tag("dee")
     end

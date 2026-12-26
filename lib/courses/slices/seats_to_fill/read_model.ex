@@ -1,19 +1,7 @@
 defmodule Courses.Slices.SeatsToFill.ReadModel do
-  @behaviour Datumo.StateView
+  use Datumo.StateView
 
   import Courses.Slices.SeatsToFill.Courses, only: [update: 3]
-
-  # Not scoped by tag: its reader is the waitlist promoter, for every course.
-  @impl true
-  def query(_args),
-    do:
-      Datumo.Query.types([
-        "CourseOpened",
-        "StudentEnrolled",
-        "StudentLeftCourse",
-        "StudentWaitlisted",
-        "StudentPromoted"
-      ])
 
   @impl true
   def initial_state, do: %{}

@@ -6,12 +6,6 @@ defmodule Courses.Slices.EnrollStudent.Scenarios do
   alias Courses.Slices.OpenCourse.CourseOpened
   alias Courses.Slices.PromoteFromWaitlist.StudentPromoted
 
-  scenario "A student takes a free seat" do
-    given [%CourseOpened{course_id: "c1", title: "Elixir 101", capacity: 2}]
-    decide %EnrollStudent{course_id: "c1", student_id: "ana"}
-    expect {:ok, [%StudentEnrolled{course_id: "c1", student_id: "ana"}]}
-  end
-
   scenario "There's no such course" do
     given []
     decide %EnrollStudent{course_id: "c1", student_id: "ana"}
