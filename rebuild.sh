@@ -31,21 +31,21 @@ gen() { mix "$@"; }
 gen datumo.gen.state_change "Open course" --chapter "Enrollment" \
   --command "OpenCourse course_id:string:generated title:string capacity:integer" \
   --event "CourseOpened course_id:string:tag title:string capacity:integer" \
-  --access admin
+  --access admin --screen "Open a course"
 gen datumo.gen.state_change "Enroll student" --chapter "Enrollment" \
   --command "EnrollStudent course_id:string student_id:string:generated" \
   --event "StudentEnrolled course_id:string:tag student_id:string:tag" \
-  --access student
+  --access student --screen "Enroll in a course"
 
 # The guide, step 6.
 gen datumo.gen.state_change "Leave course" --chapter "Enrollment" \
   --command "LeaveCourse course_id:string student_id:string:generated" \
   --event "StudentLeftCourse course_id:string:tag student_id:string:tag" \
-  --access student
+  --access student --screen "My courses"
 gen datumo.gen.state_change "Join waitlist" --chapter "Waitlist" \
   --command "JoinWaitlist course_id:string student_id:string:generated" \
   --event "StudentWaitlisted course_id:string:tag student_id:string:tag" \
-  --access student
+  --access student --screen "Join the waitlist"
 gen datumo.gen.state_view "Seats to fill" --chapter "Waitlist" \
   --reads CourseOpened,StudentEnrolled,StudentLeftCourse,StudentWaitlisted
 gen datumo.gen.automation "Promote from waitlist" --chapter "Waitlist" \
@@ -88,8 +88,9 @@ gen datumo.pack.install Datumo.Auth --version 1 --set roles=admin,student --set 
   --access "Register account=public"
 
 # The model is the generators', so it's the same as this repository's.
-# What a person writes in model.ex, not the generators: each step's screen
-# (until the generators take --screen), the inline scenarios (leaves, like
+# Each step's screen is the generators' (Datumo 0.7.102): --screen where it
+# isn't the title, the title by default for the views a person sees.
+# What a person writes in model.ex, not the generators: the inline scenarios (leaves, like
 # the slices' scenarios.ex) and the story: the example values on the command,
 # event and read model lines, each step's reads, the to-do row, and the
 # repeats that retell a step (Datumo 0.7.92, 0.7.94). A line is compared by
@@ -164,7 +165,6 @@ def statement(lines, i):
 def normalize(s):
     s = re.sub(r"\n\n( *)scenarios do\n.*?\n\1end\n", "\n", s, flags=re.S)
     s = re.sub(r"\n *#[^\n]*", "", s)
-    s = re.sub(r"\n *screen \"[^\"]*\"\n", "\n", s)
     lines, out, i = s.split("\n"), [], 0
     while i < len(lines):
         line = lines[i]
@@ -209,7 +209,7 @@ PY
 python3 "$WORK/normalize.py" "$REPO/lib/courses/model.ex" > "$WORK/model.repo.ex"
 python3 "$WORK/normalize.py" lib/courses/model.ex > "$WORK/model.generated.ex"
 diff -u "$WORK/model.generated.ex" "$WORK/model.repo.ex"
-echo "rebuild: the generators wrote this repository's model.ex (screens, inline scenarios and the story aside)"
+echo "rebuild: the generators wrote this repository's model.ex (inline scenarios and the story aside)"
 
 # A person's part: the scenarios and the leaves, from this repository.
 git init -q && git add -A && git -c user.name=rebuild -c user.email=rebuild@example.com commit -qm generated
