@@ -27,6 +27,14 @@ cd "$APP"
 
 gen() { mix "$@"; }
 
+# Who uses it: each access, in words, first, so the steps can name its
+# people (`--by`). Where each starts is derived.
+gen datumo.gen.actor admin "Administrator"
+# Its people (Datumo 0.7.105): a lane each in the IDE, `Bo (Student)`;
+# each step says who with `by`.
+gen datumo.gen.actor student "Student" --person Ana --person Bo --person Cy --person Dee
+gen datumo.gen.actor public "Visitor"
+
 # The guide, step 2.
 gen datumo.gen.state_change "Open course" --chapter "Enrollment" \
   --command "OpenCourse course_id:string:generated title:string capacity:integer" \
@@ -35,23 +43,23 @@ gen datumo.gen.state_change "Open course" --chapter "Enrollment" \
 gen datumo.gen.state_change "Enroll student" --chapter "Enrollment" \
   --command "EnrollStudent course_id:string student_id:string:generated" \
   --event "StudentEnrolled course_id:string:tag student_id:string:tag" \
-  --access student --screen "Enroll in a course"
+  --access student --screen "Enroll in a course" --by Ana
 
 # The guide, step 6.
 gen datumo.gen.state_change "Leave course" --chapter "Enrollment" \
   --command "LeaveCourse course_id:string student_id:string:generated" \
   --event "StudentLeftCourse course_id:string:tag student_id:string:tag" \
-  --access student --screen "My courses"
+  --access student --screen "My courses" --by Ana
 gen datumo.gen.state_change "Join waitlist" --chapter "Waitlist" \
   --command "JoinWaitlist course_id:string student_id:string:generated" \
   --event "StudentWaitlisted course_id:string:tag student_id:string:tag" \
-  --access student --screen "Join the waitlist"
+  --access student --screen "Join the waitlist" --by Dee
 gen datumo.gen.state_view "Seats to fill" --chapter "Waitlist" \
   --reads CourseOpened,StudentEnrolled,StudentLeftCourse,StudentWaitlisted
 gen datumo.gen.automation "Promote from waitlist" --chapter "Waitlist" \
   --processor "Waitlist promoter" --todo "Seats to fill" \
   --command "PromoteStudent course_id:string student_id:string" \
-  --event "StudentPromoted course_id:string:tag student_id:string:tag"
+  --event "StudentPromoted course_id:string:tag student_id:string:tag" --by Dee
 gen datumo.gen.reads "Seats to fill" StudentPromoted
 
 # The pages' view: every course, its seats taken (its shape in the model).
@@ -67,12 +75,7 @@ gen datumo.gen.state_view "Course catalogue" --chapter "Enrollment" --after "Ope
 gen datumo.gen.state_view "My courses" --chapter "Enrollment" --after "Enroll student" \
   --reads CourseOpened,StudentEnrolled,StudentLeftCourse,StudentPromoted,StudentWaitlisted \
   --access student --returns list --fields "course_id:string title:string status:string" \
-  --args "student_id:string"
-
-# Who uses it: each access, in words. Where each starts is derived.
-gen datumo.gen.actor admin "Administrator"
-gen datumo.gen.actor student "Student"
-gen datumo.gen.actor public "Visitor"
+  --args "student_id:string" --by Ana
 
 # Who signs in: datumo_auth, an account per person and its roles. Its
 # package from the Datumo being tested when there's one (--datumo-path).

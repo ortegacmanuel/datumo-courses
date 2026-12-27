@@ -33,7 +33,7 @@ defmodule Courses.Model do
 
   actors do
     actor :admin, "Administrator"
-    actor :student, "Student"
+    actor :student, "Student", people: ["Ana", "Bo", "Cy", "Dee"]
     actor :public, "Visitor"
   end
 
@@ -130,6 +130,7 @@ defmodule Courses.Model do
         course_id: tag("c1"),
         student_id: tag("ana")
 
+      by "Ana"
       access :student
     end
 
@@ -141,6 +142,7 @@ defmodule Courses.Model do
         args: [student_id: "ana"],
         rows: [[course_id: "c1", title: "Elixir 101", status: derived("enrolled")]]
 
+      by "Ana"
       access :student
       screen "My courses"
     end
@@ -156,28 +158,29 @@ defmodule Courses.Model do
         course_id: tag("c1"),
         student_id: tag("ana")
 
+      by "Ana"
       access :student
     end
 
     # Ana has left: her courses are empty.
-    repeats "My courses", as: "Ana has left" do
+    repeats "My courses", as: "Ana has left", by: "Ana" do
       reads Slices.LeaveCourse.StudentLeftCourse
       read_model Slices.MyCourses.ReadModel, args: [student_id: "ana"], rows: []
     end
 
     # The seats fill again: Bo, then Cy. Elixir 101 is full.
-    repeats "Enroll student", as: "Bo enrolls" do
+    repeats "Enroll student", as: "Bo enrolls", by: "Bo" do
       command EnrollStudent, course_id: "c1", student_id: "bo"
       event StudentEnrolled, course_id: "c1", student_id: "bo"
     end
 
-    repeats "Enroll student", as: "Cy enrolls" do
+    repeats "Enroll student", as: "Cy enrolls", by: "Cy" do
       command EnrollStudent, course_id: "c1", student_id: "cy"
       event StudentEnrolled, course_id: "c1", student_id: "cy"
     end
 
     # Two seats taken: Elixir 101 is full, the next step is the waitlist.
-    repeats "Course catalogue", as: "Elixir 101 is full" do
+    repeats "Course catalogue", as: "Elixir 101 is full", by: "Dee" do
       reads [Slices.EnrollStudent.StudentEnrolled, Slices.LeaveCourse.StudentLeftCourse]
 
       read_model Slices.CourseCatalogue.ReadModel,
@@ -205,10 +208,11 @@ defmodule Courses.Model do
         course_id: tag("c1"),
         student_id: tag("dee")
 
+      by "Dee"
       access :student
     end
 
-    repeats "My courses", as: "Dee is waiting" do
+    repeats "My courses", as: "Dee is waiting", by: "Dee" do
       reads Slices.JoinWaitlist.StudentWaitlisted
 
       read_model Slices.MyCourses.ReadModel,
@@ -229,7 +233,7 @@ defmodule Courses.Model do
     end
 
     # A seat for Dee: Bo leaves.
-    repeats "Leave course", as: "Bo leaves" do
+    repeats "Leave course", as: "Bo leaves", by: "Bo" do
       command LeaveCourse, course_id: "c1", student_id: "bo"
       event StudentLeftCourse, course_id: "c1", student_id: "bo"
     end
@@ -247,6 +251,8 @@ defmodule Courses.Model do
       event StudentPromoted,
         course_id: tag("c1"),
         student_id: tag("dee")
+
+      by "Dee"
     end
 
     # Dee has the seat: nothing left to fill, Elixir 101 full again.
@@ -270,7 +276,7 @@ defmodule Courses.Model do
         ]
     end
 
-    repeats "My courses", as: "Dee is in" do
+    repeats "My courses", as: "Dee is in", by: "Dee" do
       reads Slices.PromoteFromWaitlist.StudentPromoted
 
       read_model Slices.MyCourses.ReadModel,
