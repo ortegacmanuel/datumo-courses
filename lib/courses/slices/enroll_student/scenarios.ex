@@ -19,7 +19,10 @@ defmodule Courses.Slices.EnrollStudent.Scenarios do
     ]
 
     decide %EnrollStudent{course_id: "c1", student_id: "ana"}
-    expect({:error, :course_full}, says: "The course is full: join its waitlist.")
+
+    expect {:error, :course_full},
+      says: "The course is full: join its waitlist.",
+      because: "as many students enrolled, and not gone, as its capacity"
   end
 
   scenario "A student enrolls in a course once" do
